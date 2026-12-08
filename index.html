@@ -124,4 +124,911 @@
             class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-[#DCCFC0] text-sm focus:outline-none focus:border-[#C86D51]"
           />
           <svg class="w-4 h-4 text-[#8C776B] absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Dynamische Kategorie-Pills -->
+      <div id="categoryFilterBar" class="flex flex-wrap gap-2 pb-4"></div>
+    </section>
+
+    <!-- Rezept-Grid -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+      <div id="loadingIndicator" class="text-center py-12 text-[#6B574C] text-sm">
+        Rezepte werden geladen...
+      </div>
+
+      <div id="emptyState" class="hidden bg-white rounded-3xl border border-[#E6DCD0] p-12 text-center">
+        <p class="font-serif-display text-2xl font-bold text-[#2E231D] mb-2">Aktuell sind noch keine Rezepte eingestellt</p>
+        <p class="text-sm text-[#6B574C] max-w-md mx-auto">
+          Sobald neue Rezepte aus dem Ofen kommen, erscheinen sie genau hier.
+        </p>
+      </div>
+
+      <div id="recipeGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- Back-Tipps -->
+    <section id="backtipps" class="bg-[#F4EDE2] border-y border-[#E6DCD0] py-14">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between mb-8">
+          <h2 id="tipsSectionTitle" class="font-serif-display text-3xl sm:text-4xl font-bold text-[#2E231D]">
+            Kleine Helfer & Back-Tipps
+          </h2>
+        </div>
+        <div id="tipsContainer" class="grid md:grid-cols-2 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- Über mich -->
+    <section id="ueber-mich" class="max-w-4xl mx-auto px-4 sm:px-6 py-16 text-center">
+      <span class="text-xs uppercase tracking-widest text-[#C86D51] font-semibold">Aus meiner Küche</span>
+      <h2 id="aboutSectionTitle" class="font-serif-display text-3xl sm:text-4xl font-bold text-[#2E231D] mt-1 mb-4">
+        Über mich & meine Backstube
+      </h2>
+      <p id="aboutSectionText" class="text-[#6B574C] leading-relaxed whitespace-pre-line text-base sm:text-lg"></p>
+    </section>
+
+  </main>
+
+  <!-- Footer inkl. Impressum & Admin-Login -->
+  <footer id="impressum" class="bg-[#2E231D] text-[#E6DCD0] py-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 gap-8 items-start">
+      <div>
+        <h3 class="font-serif-display text-2xl font-bold text-white mb-2">Backlust & Ofenglück</h3>
+        <p class="text-sm text-[#B8A99E] max-w-md">
+          Mit Liebe gebacken, festgehalten und geteilt. Alle Rezepte stammen aus meiner eigenen Küche.
+        </p>
+        <div class="mt-6">
+          <button id="footerLoginBtn" onclick="openLoginModal()" class="text-xs text-[#B8A99E] hover:text-white underline">
+            Admin-Login
+          </button>
+          <span id="footerLoggedInBadge" class="hidden text-xs text-[#E8A590] font-medium">
+            Eingeloggt als Admin
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="font-serif-display text-xl font-bold text-white mb-2">Impressum</h4>
+        <div id="imprintSectionText" class="text-xs sm:text-sm text-[#B8A99E] whitespace-pre-line leading-relaxed"></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: Rezept-Detailansicht -->
+  <div id="recipeDetailModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#FBF8F3] rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#E6DCD0]">
+      <div class="relative">
+        <img id="detailImage" src="" alt="" class="w-full h-64 sm:h-80 object-cover hidden" />
+        <button onclick="closeModal('recipeDetailModal')" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#2E231D] font-bold shadow flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+      <div class="p-6 sm:p-8">
+        <div id="detailCategories" class="flex flex-wrap gap-2 mb-2"></div>
+        <h2 id="detailTitle" class="font-serif-display text-3xl sm:text-4xl font-bold text-[#2E231D]"></h2>
+        <p id="detailSubtitle" class="text-[#6B574C] text-sm sm:text-base mt-1 mb-5"></p>
+
+        <div class="grid grid-cols-3 gap-3 bg-[#F4EDE2] p-4 rounded-2xl text-center text-xs sm:text-sm mb-6">
+          <div><span class="block text-[#8C776B]">Vorbereitung</span><strong id="detailPrep"></strong></div>
+          <div><span class="block text-[#8C776B]">Backzeit</span><strong id="detailBake"></strong></div>
+          <div><span class="block text-[#8C776B]">Temperatur</span><strong id="detailTemp"></strong></div>
+        </div>
+
+        <!-- Portionsrechner -->
+        <div class="flex items-center justify-between bg-white border border-[#E6DCD0] rounded-2xl px-4 py-3 mb-6">
+          <span class="text-sm font-semibold">Menge anpassen:</span>
+          <div class="flex items-center gap-3">
+            <button onclick="changeServings(-1)" class="w-8 h-8 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] font-bold">-</button>
+            <span id="detailServingsDisplay" class="text-sm font-bold min-w-[80px] text-center"></span>
+            <button onclick="changeServings(1)" class="w-8 h-8 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] font-bold">+</button>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-12 gap-8">
+          <div class="md:col-span-5">
+            <h3 class="font-serif-display text-2xl font-bold mb-3">Zutaten</h3>
+            <ul id="detailIngredients" class="space-y-2 text-sm"></ul>
+          </div>
+          <div class="md:col-span-7">
+            <h3 class="font-serif-display text-2xl font-bold mb-3">Zubereitung</h3>
+            <ol id="detailSteps" class="space-y-3 text-sm list-decimal list-inside"></ol>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-5 border-t border-[#E6DCD0] flex flex-wrap items-center justify-between gap-4">
+          <div id="detailReactions" class="flex items-center gap-2"></div>
+          <div id="detailAdminActions" class="hidden flex items-center gap-2">
+            <button id="detailEditBtn" class="px-4 py-2 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] text-xs font-semibold">
+              Bearbeiten
+            </button>
+            <button id="detailDeleteBtn" class="px-4 py-2 rounded-full bg-red-100 hover:bg-red-200 text-red-800 text-xs font-semibold">
+              Löschen
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Admin-Login -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-[#FBF8F3] rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-[#E6DCD0]">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="font-serif-display text-2xl font-bold">Admin-Login</h2>
+        <button onclick="closeModal('loginModal')" class="text-[#6B574C] hover:text-[#2E231D]">✕</button>
+      </div>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">E-Mail</label>
+          <input type="email" id="loginEmail" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Passwort</label>
+          <input type="password" id="loginPassword" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+        </div>
+        <p id="loginError" class="text-xs text-red-600 hidden"></p>
+        <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 rounded-full bg-[#C86D51] hover:bg-[#A9553C] text-white text-sm font-semibold transition">
+          Einloggen
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Rezept erstellen / bearbeiten -->
+  <div id="recipeFormModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#FBF8F3] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-[#E6DCD0]">
+      <div class="flex justify-between items-center mb-5">
+        <h2 id="recipeFormTitle" class="font-serif-display text-3xl font-bold">Neues Rezept</h2>
+        <button onclick="closeModal('recipeFormModal')" class="text-[#6B574C] hover:text-[#2E231D]">✕</button>
+      </div>
+
+      <form onsubmit="saveRecipe(event)" class="space-y-4">
+        <input type="hidden" id="editRecipeId" />
+        <input type="hidden" id="existingImageUrl" />
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Titel *</label>
+          <input type="text" id="recTitle" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Kurzbeschreibung</label>
+          <input type="text" id="recSubtitle" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+        </div>
+
+        <!-- Mehrfachauswahl Kategorien -->
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Kategorien (Mehrfachauswahl möglich)</label>
+          <div id="recCategoryCheckboxes" class="flex flex-wrap gap-2 bg-white p-3 rounded-xl border border-[#DCCFC0]"></div>
+        </div>
+
+        <!-- Foto-Upload -->
+        <div>
+          <label class="block text-xs font-semibold mb-1">Eigenes Foto hochladen</label>
+          <input type="file" id="recImageFile" accept="image/*" onchange="previewSelectedImage(event)" class="w-full text-xs text-[#6B574C] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#F4EDE2] file:text-[#2E231D] hover:file:bg-[#E6DCD0]" />
+          <img id="recImagePreview" src="" alt="Vorschau" class="hidden mt-3 h-40 w-full object-cover rounded-xl border border-[#DCCFC0]" />
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Vorbereitung</label>
+            <input type="text" id="recPrep" placeholder="z. B. 20 Min." class="w-full px-3 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Backzeit</label>
+            <input type="text" id="recBake" placeholder="z. B. 35 Min." class="w-full px-3 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Temperatur</label>
+            <input type="text" id="recTemp" placeholder="z. B. 180 °C O/U" class="w-full px-3 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Menge / Einheit</label>
+            <div class="flex gap-1">
+              <input type="number" id="recServings" value="12" min="1" class="w-16 px-2 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+              <input type="text" id="recServingsUnit" value="Stück" class="w-full px-2 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Zutaten (eine pro Zeile, z. B. „250 g Weizenmehl“)</label>
+          <textarea id="recIngredients" rows="5" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Zubereitungsschritte (ein Schritt pro Zeile)</label>
+          <textarea id="recSteps" rows="5" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm"></textarea>
+        </div>
+
+        <button type="submit" id="saveRecipeBtn" class="w-full py-3 rounded-full bg-[#C86D51] hover:bg-[#A9553C] text-white text-sm font-semibold shadow-sm transition">
+          Rezept speichern
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Admin-Zentrale (Kategorien, Rezept des Monats, Back-Tipps, Über mich, Impressum) -->
+  <div id="adminDashboardModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#FBF8F3] rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-[#E6DCD0]">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="font-serif-display text-3xl font-bold">Admin-Zentrale</h2>
+        <button onclick="closeModal('adminDashboardModal')" class="text-[#6B574C] hover:text-[#2E231D]">✕</button>
+      </div>
+
+      <div class="space-y-8">
+        <!-- 1. Kategorien verwalten -->
+        <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
+          <h3 class="font-serif-display text-2xl font-bold mb-3">Kategorien verwalten</h3>
+          <div class="flex gap-2 mb-4">
+            <input type="text" id="newCategoryName" placeholder="Neue Kategorie (z. B. Hefegebäck)" class="flex-1 px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm" />
+            <button onclick="addCategory()" class="px-4 py-2 rounded-xl bg-[#2E231D] hover:bg-[#C86D51] text-white text-sm font-semibold transition">
+              Hinzufügen
+            </button>
+          </div>
+          <div id="adminCategoriesList" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- 2. Rezept des Monats festlegen -->
+        <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
+          <h3 class="font-serif-display text-2xl font-bold mb-2">Rezept des Monats</h3>
+          <p class="text-xs text-[#6B574C] mb-3">Wähle aus, welches Rezept oben auf der Startseite hervorgehoben wird.</p>
+          <select id="featuredRecipeSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCCFC0] text-sm bg-[#FBF8F3]"></select>
+        </div>
+
+        <!-- 3. Back-Tipps bearbeiten -->
+        <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-serif-display text-2xl font-bold">Back-Tipps bearbeiten</h3>
+            <button type="button" onclick="addTipEditorRow()" class="px-3 py-1.5 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] text-xs font-semibold">
+              + Tipp hinzufügen
+            </button>
+          </div>
+          <input type="text" id="editTipsTitle" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm font-semibold mb-3" />
+          <div id="adminTipsList" class="space-y-3"></div>
+        </div>
+
+        <!-- 4. Über mich bearbeiten -->
+        <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
+          <h3 class="font-serif-display text-2xl font-bold mb-3">„Über mich“ bearbeiten</h3>
+          <input type="text" id="editAboutTitle" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm font-semibold mb-3" />
+          <textarea id="editAboutText" rows="4" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm"></textarea>
+        </div>
+
+        <!-- 5. Impressum bearbeiten -->
+        <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
+          <h3 class="font-serif-display text-2xl font-bold mb-3">Impressum bearbeiten</h3>
+          <textarea id="editImprintText" rows="5" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm"></textarea>
+        </div>
+
+        <button onclick="saveSiteSettings()" id="saveSettingsBtn" class="w-full py-3 rounded-full bg-[#C86D51] hover:bg-[#A9553C] text-white text-sm font-semibold shadow-sm transition">
+          Alle Einstellungen speichern
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // SUPABASE KONFIGURATION
+    // =========================================================================
+    const SUPABASE_URL = 'https://ceptbnwclajtuthrlxla.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_O6k_yGhIwph7IOkThTpLNA_DFhoudsQ';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // =========================================================================
+    // ZUSTAND (STATE)
+    // =========================================================================
+    let isAdmin = false;
+    let categories = [];
+    let recipes = [];
+    let siteSettings = {
+      featured_recipe_id: null,
+      about_title: 'Über mich & meine Backstube',
+      about_text: '',
+      tips_title: 'Kleine Helfer & Back-Tipps',
+      tips: [],
+      imprint_text: ''
+    };
+    let activeCategoryId = 'all';
+    let currentDetailRecipe = null;
+    let currentServings = 1;
+
+    // =========================================================================
+    // INITIALISIERUNG & AUTH
+    // =========================================================================
+    async function initApp() {
+      const { data: { session } } = await sb.auth.getSession();
+      setAdminState(!!session);
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        setAdminState(!!session);
+      });
+
+      await Promise.all([
+        loadCategories(),
+        loadSiteSettings(),
+        loadRecipes()
+      ]);
+    }
+
+    function setAdminState(loggedIn) {
+      isAdmin = loggedIn;
+      document.getElementById('adminHeaderControls').classList.toggle('hidden', !loggedIn);
+      document.getElementById('footerLoginBtn').classList.toggle('hidden', loggedIn);
+      document.getElementById('footerLoggedInBadge').classList.toggle('hidden', !loggedIn);
+      if (currentDetailRecipe) {
+        document.getElementById('detailAdminActions').classList.toggle('hidden', !loggedIn);
+      }
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginSubmitBtn');
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Prüfe Zugangsdaten...';
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+      btn.textContent = 'Einloggen';
+
+      if (error) {
+        errEl.textContent = 'Login fehlgeschlagen. Bitte E-Mail und Passwort prüfen.';
+        errEl.classList.remove('hidden');
+      } else {
+        closeModal('loginModal');
+      }
+    }
+
+    async function logoutAdmin() {
+      await sb.auth.signOut();
+    }
+
+    // =========================================================================
+    // DATEN LADEN
+    // =========================================================================
+    async function loadCategories() {
+      const { data, error } = await sb.from('categories').select('*').order('created_at', { ascending: true });
+      if (!error && data) {
+        categories = data;
+        renderCategoryFilterBar();
+      }
+    }
+
+    async function loadSiteSettings() {
+      const { data, error } = await sb.from('site_settings').select('*').eq('id', 1).single();
+      if (!error && data) {
+        siteSettings = data;
+        renderSiteContent();
+      }
+    }
+
+    async function loadRecipes() {
+      const { data, error } = await sb.from('recipes').select('*').order('created_at', { ascending: false });
+      document.getElementById('loadingIndicator').classList.add('hidden');
+      if (!error && data) {
+        recipes = data;
+        renderFeaturedRecipe();
+        renderRecipes();
+      }
+    }
+
+    // =========================================================================
+    // DARSTELLUNG (UI RENDERING)
+    // =========================================================================
+    function renderSiteContent() {
+      document.getElementById('aboutSectionTitle').textContent = siteSettings.about_title || 'Über mich & meine Backstube';
+      document.getElementById('aboutSectionText').textContent = siteSettings.about_text || '';
+      document.getElementById('imprintSectionText').textContent = siteSettings.imprint_text || '';
+      document.getElementById('tipsSectionTitle').textContent = siteSettings.tips_title || 'Kleine Helfer & Back-Tipps';
+
+      const tipsContainer = document.getElementById('tipsContainer');
+      const tips = Array.isArray(siteSettings.tips) ? siteSettings.tips : [];
+      tipsContainer.innerHTML = tips.map(tip => `
+        <div class="bg-white p-6 rounded-2xl border border-[#E6DCD0] shadow-sm">
+          <h3 class="font-serif-display text-2xl font-bold text-[#2E231D] mb-2">${escapeHtml(tip.title || '')}</h3>
+          <p class="text-sm text-[#6B574C] leading-relaxed">${escapeHtml(tip.text || '')}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderCategoryFilterBar() {
+      const bar = document.getElementById('categoryFilterBar');
+      const allBtn = `
+        <button onclick="selectCategory('all')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${
+          activeCategoryId === 'all'
+            ? 'bg-[#2E231D] text-white'
+            : 'bg-white text-[#6B574C] border border-[#DCCFC0] hover:border-[#C86D51]'
+        }">Alle</button>
+      `;
+      const catBtns = categories.map(cat => `
+        <button onclick="selectCategory('${cat.id}')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${
+          activeCategoryId === cat.id
+            ? 'bg-[#2E231D] text-white'
+            : 'bg-white text-[#6B574C] border border-[#DCCFC0] hover:border-[#C86D51]'
+        }">${escapeHtml(cat.name)}</button>
+      `).join('');
+      bar.innerHTML = allBtn + catBtns;
+    }
+
+    function selectCategory(id) {
+      activeCategoryId = id;
+      renderCategoryFilterBar();
+      renderRecipes();
+    }
+
+    function getCategoryNames(catIds) {
+      if (!Array.isArray(catIds)) return [];
+      return catIds
+        .map(id => categories.find(c => c.id === id))
+        .filter(Boolean)
+        .map(c => c.name);
+    }
+
+    function renderFeaturedRecipe() {
+      const section = document.getElementById('featuredSection');
+      if (!recipes.length) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      const featured = recipes.find(r => r.id === siteSettings.featured_recipe_id) || recipes[0];
+      section.classList.remove('hidden');
+
+      const imgEl = document.getElementById('featuredImage');
+      const noImgEl = document.getElementById('featuredNoImage');
+      if (featured.image_url) {
+        imgEl.src = featured.image_url;
+        imgEl.alt = featured.title;
+        imgEl.classList.remove('hidden');
+        noImgEl.classList.add('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+        noImgEl.classList.remove('hidden');
+      }
+
+      const catNames = getCategoryNames(featured.category_ids);
+      document.getElementById('featuredCategories').innerHTML = catNames.map(name =>
+        `<span class="px-3 py-0.5 rounded-full bg-white text-[#C86D51] text-xs font-semibold border border-[#E6DCD0]">${escapeHtml(name)}</span>`
+      ).join('');
+
+      document.getElementById('featuredTitle').textContent = featured.title;
+      document.getElementById('featuredSubtitle').textContent = featured.subtitle || '';
+      document.getElementById('featuredPrep').textContent = featured.prep_time ? `⏱ ${featured.prep_time}` : '';
+      document.getElementById('featuredBake').textContent = featured.bake_time ? `🔥 ${featured.bake_time}` : '';
+      document.getElementById('featuredTemp').textContent = featured.temperature ? `🌡 ${featured.temperature}` : '';
+
+      document.getElementById('featuredOpenBtn').onclick = () => openRecipeDetail(featured.id);
+      document.getElementById('featuredReactions').innerHTML = renderReactionButtons(featured);
+    }
+
+    function renderRecipes() {
+      const grid = document.getElementById('recipeGrid');
+      const emptyState = document.getElementById('emptyState');
+      const searchTerm = document.getElementById('ingredientSearch').value.trim().toLowerCase();
+
+      const filtered = recipes.filter(rec => {
+        const matchesCat = activeCategoryId === 'all' || (Array.isArray(rec.category_ids) && rec.category_ids.includes(activeCategoryId));
+        if (!matchesCat) return false;
+
+        if (!searchTerm) return true;
+        // Suche bezieht sich ausschließlich auf die enthaltenen Zutaten
+        const ingredients = Array.isArray(rec.ingredients) ? rec.ingredients : [];
+        return ingredients.some(ing => String(ing).toLowerCase().includes(searchTerm));
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(rec => {
+        const catNames = getCategoryNames(rec.category_ids);
+        const matchingIngredients = searchTerm
+          ? (rec.ingredients || []).filter(ing => String(ing).toLowerCase().includes(searchTerm))
+          : [];
+
+        return `
+          <article class="bg-white rounded-3xl overflow-hidden border border-[#E6DCD0] shadow-sm hover:shadow-md transition flex flex-col">
+            <div onclick="openRecipeDetail('${rec.id}')" class="cursor-pointer relative h-52 bg-[#F4EDE2]">
+              ${rec.image_url
+                ? `<img src="${escapeHtml(rec.image_url)}" alt="${escapeHtml(rec.title)}" class="w-full h-full object-cover" />`
+                : `<div class="w-full h-full flex items-center justify-center text-[#8C776B] text-sm">Kein Foto hochgeladen</div>`
+              }
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <div class="flex flex-wrap gap-1.5 mb-2">
+                ${catNames.map(name => `<span class="px-2.5 py-0.5 rounded-full bg-[#F4EDE2] text-[#6B574C] text-[11px] font-semibold">${escapeHtml(name)}</span>`).join('')}
+              </div>
+              <h3 onclick="openRecipeDetail('${rec.id}')" class="cursor-pointer font-serif-display text-2xl font-bold text-[#2E231D] hover:text-[#C86D51] transition mb-1">
+                ${escapeHtml(rec.title)}
+              </h3>
+              <p class="text-xs text-[#6B574C] line-clamp-2 mb-3">${escapeHtml(rec.subtitle || '')}</p>
+
+              ${matchingIngredients.length ? `
+                <div class="mb-3 px-3 py-1.5 rounded-xl bg-[#FBF8F3] border border-[#E6DCD0] text-[11px] text-[#6B574C]">
+                  <strong>Enthält:</strong> ${escapeHtml(matchingIngredients.join(', '))}
+                </div>
+              ` : ''}
+
+              <div class="mt-auto pt-3 border-t border-[#F4EDE2] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  ${renderReactionButtons(rec)}
+                </div>
+                <button onclick="openRecipeDetail('${rec.id}')" class="text-xs font-semibold text-[#C86D51] hover:underline">
+                  Rezept →
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // EMOTICON-REAKTIONEN (GLOBAL & DAUERHAFT)
+    // =========================================================================
+    function renderReactionButtons(rec) {
+      const types = [
+        { col: 'hearts', emoji: '❤️' },
+        { col: 'yum', emoji: '😋' },
+        { col: 'thumbs', emoji: '👍' }
+      ];
+      return types.map(t => `
+        <button
+          onclick="reactToRecipe(event, '${rec.id}', '${t.col}')"
+          class="px-2.5 py-1 rounded-full bg-[#FBF8F3] hover:bg-[#F4EDE2] border border-[#E6DCD0] text-xs flex items-center gap-1 transition active:scale-95"
+        >
+          <span>${t.emoji}</span>
+          <span class="font-semibold text-[#2E231D]">${rec[t.col] || 0}</span>
+        </button>
+      `).join('');
+    }
+
+    async function reactToRecipe(e, recipeId, col) {
+      e.stopPropagation();
+      const rec = recipes.find(r => r.id === recipeId);
+      if (!rec) return;
+
+      rec[col] = (rec[col] || 0) + 1;
+      renderFeaturedRecipe();
+      renderRecipes();
+      if (currentDetailRecipe && currentDetailRecipe.id === recipeId) {
+        document.getElementById('detailReactions').innerHTML = renderReactionButtons(rec);
+      }
+
+      await sb.rpc('increment_reaction', { recipe_row_id: recipeId, reaction_col: col });
+    }
+
+    // =========================================================================
+    // REZEPT-DETAILANSICHT & PORTIONSRECHNER
+    // =========================================================================
+    function openRecipeDetail(recipeId) {
+      const rec = recipes.find(r => r.id === recipeId);
+      if (!rec) return;
+      currentDetailRecipe = rec;
+      currentServings = rec.servings || 12;
+
+      const imgEl = document.getElementById('detailImage');
+      if (rec.image_url) {
+        imgEl.src = rec.image_url;
+        imgEl.classList.remove('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+      }
+
+      const catNames = getCategoryNames(rec.category_ids);
+      document.getElementById('detailCategories').innerHTML = catNames.map(name =>
+        `<span class="px-3 py-0.5 rounded-full bg-[#F4EDE2] text-[#C86D51] text-xs font-semibold">${escapeHtml(name)}</span>`
+      ).join('');
+
+      document.getElementById('detailTitle').textContent = rec.title;
+      document.getElementById('detailSubtitle').textContent = rec.subtitle || '';
+      document.getElementById('detailPrep').textContent = rec.prep_time || '–';
+      document.getElementById('detailBake').textContent = rec.bake_time || '–';
+      document.getElementById('detailTemp').textContent = rec.temperature || '–';
+
+      updateDetailIngredients();
+
+      const steps = Array.isArray(rec.steps) ? rec.steps : [];
+      document.getElementById('detailSteps').innerHTML = steps.map(step =>
+        `<li class="leading-relaxed text-[#2E231D]">${escapeHtml(step)}</li>`
+      ).join('');
+
+      document.getElementById('detailReactions').innerHTML = renderReactionButtons(rec);
+
+      const adminActions = document.getElementById('detailAdminActions');
+      adminActions.classList.toggle('hidden', !isAdmin);
+      document.getElementById('detailEditBtn').onclick = () => {
+        closeModal('recipeDetailModal');
+        openRecipeForm(rec);
+      };
+      document.getElementById('detailDeleteBtn').onclick = () => deleteRecipe(rec.id);
+
+      openModal('recipeDetailModal');
+    }
+
+    function changeServings(delta) {
+      if (!currentDetailRecipe) return;
+      currentServings = Math.max(1, currentServings + delta);
+      updateDetailIngredients();
+    }
+
+    function updateDetailIngredients() {
+      const base = currentDetailRecipe.servings || 12;
+      const factor = currentServings / base;
+      const unit = currentDetailRecipe.servings_unit || 'Stück';
+      document.getElementById('detailServingsDisplay').textContent = `${currentServings} ${unit}`;
+
+      const ingredients = Array.isArray(currentDetailRecipe.ingredients) ? currentDetailRecipe.ingredients : [];
+      document.getElementById('detailIngredients').innerHTML = ingredients.map(line => {
+        const scaled = String(line).replace(/^(\d+(?:[.,]\d+)?)/, (match) => {
+          const num = parseFloat(match.replace(',', '.')) * factor;
+          return Number.isInteger(num) ? num : num.toFixed(1).replace('.', ',');
+        });
+        return `<li class="py-1.5 border-b border-[#F4EDE2] text-[#2E231D]">${escapeHtml(scaled)}</li>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // ADMIN: REZEPT ERSTELLEN, BEARBEITEN, LÖSCHEN & BILD-UPLOAD
+    // =========================================================================
+    function openRecipeForm(recipe = null) {
+      document.getElementById('recipeFormTitle').textContent = recipe ? 'Rezept bearbeiten' : 'Neues Rezept';
+      document.getElementById('editRecipeId').value = recipe ? recipe.id : '';
+      document.getElementById('existingImageUrl').value = recipe ? (recipe.image_url || '') : '';
+      document.getElementById('recTitle').value = recipe ? recipe.title : '';
+      document.getElementById('recSubtitle').value = recipe ? (recipe.subtitle || '') : '';
+      document.getElementById('recPrep').value = recipe ? (recipe.prep_time || '') : '';
+      document.getElementById('recBake').value = recipe ? (recipe.bake_time || '') : '';
+      document.getElementById('recTemp').value = recipe ? (recipe.temperature || '') : '';
+      document.getElementById('recServings').value = recipe ? (recipe.servings || 12) : 12;
+      document.getElementById('recServingsUnit').value = recipe ? (recipe.servings_unit || 'Stück') : 'Stück';
+      document.getElementById('recIngredients').value = recipe && Array.isArray(recipe.ingredients) ? recipe.ingredients.join('\n') : '';
+      document.getElementById('recSteps').value = recipe && Array.isArray(recipe.steps) ? recipe.steps.join('\n') : '';
+      document.getElementById('recImageFile').value = '';
+
+      const preview = document.getElementById('recImagePreview');
+      if (recipe && recipe.image_url) {
+        preview.src = recipe.image_url;
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
+
+      const selectedIds = recipe && Array.isArray(recipe.category_ids) ? recipe.category_ids : [];
+      document.getElementById('recCategoryCheckboxes').innerHTML = categories.map(cat => `
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FBF8F3] border border-[#DCCFC0] text-xs cursor-pointer">
+          <input type="checkbox" name="recCategories" value="${cat.id}" ${selectedIds.includes(cat.id) ? 'checked' : ''} class="accent-[#C86D51]" />
+          <span>${escapeHtml(cat.name)}</span>
+        </label>
+      `).join('');
+
+      openModal('recipeFormModal');
+    }
+
+    function previewSelectedImage(e) {
+      const file = e.target.files[0];
+      const preview = document.getElementById('recImagePreview');
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('hidden');
+      }
+    }
+
+    async function saveRecipe(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveRecipeBtn');
+      btn.disabled = true;
+      btn.textContent = 'Speichere Rezept...';
+
+      try {
+        const id = document.getElementById('editRecipeId').value;
+        let imageUrl = document.getElementById('existingImageUrl').value;
+
+        const fileInput = document.getElementById('recImageFile');
+        if (fileInput.files && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          const ext = file.name.split('.').pop();
+          const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+          const { error: uploadError } = await sb.storage.from('rezept-bilder').upload(fileName, file);
+          if (uploadError) throw uploadError;
+
+          const { data: urlData } = sb.storage.from('rezept-bilder').getPublicUrl(fileName);
+          imageUrl = urlData.publicUrl;
+        }
+
+        const checkedCats = Array.from(document.querySelectorAll('input[name="recCategories"]:checked')).map(cb => cb.value);
+
+        const payload = {
+          title: document.getElementById('recTitle').value.trim(),
+          subtitle: document.getElementById('recSubtitle').value.trim(),
+          category_ids: checkedCats,
+          prep_time: document.getElementById('recPrep').value.trim(),
+          bake_time: document.getElementById('recBake').value.trim(),
+          temperature: document.getElementById('recTemp').value.trim(),
+          servings: parseInt(document.getElementById('recServings').value, 10) || 12,
+          servings_unit: document.getElementById('recServingsUnit').value.trim() || 'Stück',
+          ingredients: document.getElementById('recIngredients').value.split('\n').map(s => s.trim()).filter(Boolean),
+          steps: document.getElementById('recSteps').value.split('\n').map(s => s.trim()).filter(Boolean),
+          image_url: imageUrl
+        };
+
+        if (id) {
+          const { error } = await sb.from('recipes').update(payload).eq('id', id);
+          if (error) throw error;
+        } else {
+          const { error } = await sb.from('recipes').insert([payload]);
+          if (error) throw error;
+        }
+
+        await loadRecipes();
+        closeModal('recipeFormModal');
+      } catch (err) {
+        alert('Fehler beim Speichern: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Rezept speichern';
+      }
+    }
+
+    async function deleteRecipe(id) {
+      if (!confirm('Dieses Rezept wirklich dauerhaft löschen?')) return;
+      const { error } = await sb.from('recipes').delete().eq('id', id);
+      if (!error) {
+        closeModal('recipeDetailModal');
+        await loadRecipes();
+      }
+    }
+
+    // =========================================================================
+    // ADMIN-ZENTRALE: KATEGORIEN, REZEPT DES MONATS, BACK-TIPPS, ÜBER MICH, IMPRESSUM
+    // =========================================================================
+    function openAdminDashboard() {
+      renderAdminCategories();
+
+      // Dropdown für Rezept des Monats
+      const select = document.getElementById('featuredRecipeSelect');
+      select.innerHTML = `<option value="">Automatisch (neuestes Rezept)</option>` +
+        recipes.map(r => `<option value="${r.id}" ${siteSettings.featured_recipe_id === r.id ? 'selected' : ''}>${escapeHtml(r.title)}</option>`).join('');
+
+      // Back-Tipps Editor
+      document.getElementById('editTipsTitle').value = siteSettings.tips_title || 'Kleine Helfer & Back-Tipps';
+      const tipsList = document.getElementById('adminTipsList');
+      tipsList.innerHTML = '';
+      (Array.isArray(siteSettings.tips) ? siteSettings.tips : []).forEach(tip => addTipEditorRow(tip.title, tip.text));
+
+      // Über mich & Impressum
+      document.getElementById('editAboutTitle').value = siteSettings.about_title || '';
+      document.getElementById('editAboutText').value = siteSettings.about_text || '';
+      document.getElementById('editImprintText').value = siteSettings.imprint_text || '';
+
+      openModal('adminDashboardModal');
+    }
+
+    function renderAdminCategories() {
+      const container = document.getElementById('adminCategoriesList');
+      container.innerHTML = categories.map(cat => `
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F4EDE2] text-xs font-semibold">
+          ${escapeHtml(cat.name)}
+          <button onclick="deleteCategory('${cat.id}')" class="text-red-700 hover:text-red-900 font-bold" title="Kategorie löschen">✕</button>
+        </span>
+      `).join('');
+    }
+
+    async function addCategory() {
+      const input = document.getElementById('newCategoryName');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const { error } = await sb.from('categories').insert([{ name }]);
+      if (!error) {
+        input.value = '';
+        await loadCategories();
+        renderAdminCategories();
+      }
+    }
+
+    async function deleteCategory(catId) {
+      if (!confirm('Kategorie löschen? Sie wird automatisch aus allen bestehenden Rezepten entfernt.')) return;
+
+      // 1. Aus allen betroffenen Rezepten entfernen, damit keine verwaisten IDs bleiben
+      const affectedRecipes = recipes.filter(r => Array.isArray(r.category_ids) && r.category_ids.includes(catId));
+      for (const rec of affectedRecipes) {
+        const cleanedIds = rec.category_ids.filter(id => id !== catId);
+        await sb.from('recipes').update({ category_ids: cleanedIds }).eq('id', rec.id);
+      }
+
+      // 2. Kategorie selbst löschen
+      await sb.from('categories').delete().eq('id', catId);
+
+      if (activeCategoryId === catId) activeCategoryId = 'all';
+      await loadCategories();
+      await loadRecipes();
+      renderAdminCategories();
+    }
+
+    function addTipEditorRow(title = '', text = '') {
+      const container = document.getElementById('adminTipsList');
+      const div = document.createElement('div');
+      div.className = 'p-3 rounded-xl bg-[#FBF8F3] border border-[#DCCFC0] space-y-2 tip-editor-row';
+      div.innerHTML = `
+        <div class="flex gap-2">
+          <input type="text" placeholder="Tipp-Überschrift" value="${escapeHtml(title)}" class="tip-title flex-1 px-3 py-1.5 rounded-lg bg-white border border-[#DCCFC0] text-xs font-semibold" />
+          <button type="button" onclick="this.closest('.tip-editor-row').remove()" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-bold">✕</button>
+        </div>
+        <textarea rows="2" placeholder="Beschreibung des Back-Tipps" class="tip-text w-full px-3 py-1.5 rounded-lg bg-white border border-[#DCCFC0] text-xs">${escapeHtml(text)}</textarea>
+      `;
+      container.appendChild(div);
+    }
+
+    async function saveSiteSettings() {
+      const btn = document.getElementById('saveSettingsBtn');
+      btn.disabled = true;
+      btn.textContent = 'Speichere...';
+
+      const tipRows = Array.from(document.querySelectorAll('.tip-editor-row')).map(row => ({
+        title: row.querySelector('.tip-title').value.trim(),
+        text: row.querySelector('.tip-text').value.trim()
+      })).filter(t => t.title || t.text);
+
+      const featuredVal = document.getElementById('featuredRecipeSelect').value;
+
+      const updated = {
+        featured_recipe_id: featuredVal || null,
+        tips_title: document.getElementById('editTipsTitle').value.trim(),
+        tips: tipRows,
+        about_title: document.getElementById('editAboutTitle').value.trim(),
+        about_text: document.getElementById('editAboutText').value.trim(),
+        imprint_text: document.getElementById('editImprintText').value.trim(),
+        updated_at: new Date().toISOString()
+      };
+
+      const { error } = await sb.from('site_settings').update(updated).eq('id', 1);
+      btn.disabled = false;
+      btn.textContent = 'Alle Einstellungen speichern';
+
+      if (!error) {
+        siteSettings = { ...siteSettings, ...updated };
+        renderSiteContent();
+        renderFeaturedRecipe();
+        closeModal('adminDashboardModal');
+      } else {
+        alert('Fehler beim Speichern: ' + error.message);
+      }
+    }
+
+    // =========================================================================
+    // HILFSFUNKTIONEN
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
