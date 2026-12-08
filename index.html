@@ -1,5 +1,15 @@
 <!DOCTYPE html>
 <html lang="de">
+<script>
+  function openLoginModal() {
+    const errEl = document.getElementById('loginError');
+    if (errEl) errEl.classList.add('hidden');
+    const form = document.querySelector('#loginModal form');
+    if (form) form.reset();
+    const modal = document.getElementById('loginModal');
+    if (modal) modal.classList.remove('hidden');
+  }
+</script>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
