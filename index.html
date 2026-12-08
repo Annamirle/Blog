@@ -59,7 +59,6 @@
             box-shadow: 0 14px 28px -8px rgba(61, 38, 28, 0.12);
         }
 
-        /* Sanfte Einblend-Animation für Modals */
         @keyframes modalFadeIn {
             from { opacity: 0; transform: scale(0.97) translateY(8px); }
             to { opacity: 1; transform: scale(1) translateY(0); }
@@ -80,12 +79,8 @@
             <div class="flex justify-between items-center h-20">
                 <!-- Logo -->
                 <a href="#" class="flex items-center gap-3 group">
-                    <div class="w-10 h-10 rounded-full bg-terracotta text-cream flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-                        <!-- Kleines Brezel/Croissant-Icon -->
-                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-2.5 0-4.5 1.5-5.5 3.5C4.5 7 3 9 3 11.5 3 15 6 18 9.5 18h5c3.5 0 6.5-3 6.5-6.5 0-2.5-1.5-4.5-3.5-5-1-2-3-3.5-5.5-3.5z"/>
-                            <path stroke-linecap="round" d="M8 11c1.5-1.5 3.5-1.5 5 0M11 14c1.5-1 3-1 4.5 0"/>
-                        </svg>
+                    <div class="w-10 h-10 rounded-full bg-terracotta text-cream flex items-center justify-center shadow-sm font-serif font-bold text-lg group-hover:scale-105 transition-transform">
+                        B
                     </div>
                     <div>
                         <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-chocolate block leading-none">Backlust & Ofenglück</span>
@@ -94,19 +89,29 @@
                 </a>
 
                 <!-- Desktop Navigation -->
-                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-cocoa">
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-cocoa">
                     <a href="#rezepte" class="hover:text-terracotta transition-colors py-2">Rezepte</a>
                     <a href="#kategorien" class="hover:text-terracotta transition-colors py-2">Kategorien</a>
                     <a href="#back-tipps" class="hover:text-terracotta transition-colors py-2">Back-Tipps</a>
                     <a href="#ueber-mich" class="hover:text-terracotta transition-colors py-2">Über mich</a>
-                    <button onclick="openAddRecipeModal()" class="inline-flex items-center gap-2 bg-chocolate hover:bg-cocoa text-cream px-4 py-2.5 rounded-full text-sm font-semibold transition-all shadow-sm cursor-pointer">
-                        <span>+ Eigenes Rezept</span>
-                    </button>
+
+                    <!-- Nur sichtbar, wenn Besitzer eingeloggt ist -->
+                    <div id="owner-header-controls" class="hidden items-center gap-2.5 pl-2 border-l border-sand">
+                        <button onclick="openAddRecipeModal()" class="inline-flex items-center gap-1.5 bg-terracotta hover:bg-terracottaDark text-white px-4 py-2.5 rounded-full text-xs font-semibold transition-all shadow-xs cursor-pointer">
+                            <span>+ Neues Rezept</span>
+                        </button>
+                        <button onclick="openExportModal()" class="inline-flex items-center gap-1.5 bg-linen hover:bg-sand text-chocolate border border-sand px-3.5 py-2.5 rounded-full text-xs font-semibold transition-all cursor-pointer" title="Rezepte für GitHub Pages exportieren">
+                            <span>GitHub Export</span>
+                        </button>
+                        <button onclick="logoutOwner()" class="text-xs text-cocoa/80 hover:text-terracotta px-2 py-1.5 rounded-lg cursor-pointer" title="Abmelden">
+                            Abmelden
+                        </button>
+                    </div>
                 </nav>
 
                 <!-- Mobile Menü Button -->
                 <div class="flex items-center gap-2 md:hidden">
-                    <button onclick="openAddRecipeModal()" class="bg-terracotta text-cream px-3 py-2 rounded-full text-xs font-semibold shadow-sm">
+                    <button id="mobile-add-btn" onclick="openAddRecipeModal()" class="hidden bg-terracotta text-cream px-3 py-2 rounded-full text-xs font-semibold shadow-xs">
                         + Rezept
                     </button>
                     <button id="mobile-menu-btn" aria-label="Menü öffnen" class="p-2.5 rounded-xl text-chocolate hover:bg-linen transition-colors">
@@ -124,14 +129,22 @@
             <a href="#kategorien" class="block px-3 py-2.5 rounded-xl text-base font-medium text-chocolate hover:bg-cream">Kategorien</a>
             <a href="#back-tipps" class="block px-3 py-2.5 rounded-xl text-base font-medium text-chocolate hover:bg-cream">Back-Tipps</a>
             <a href="#ueber-mich" class="block px-3 py-2.5 rounded-xl text-base font-medium text-chocolate hover:bg-cream">Über mich</a>
+            <div id="mobile-owner-controls" class="hidden pt-2 border-t border-sand space-y-2">
+                <button onclick="openExportModal()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold bg-cream text-chocolate border border-sand">
+                    Rezepte für GitHub exportieren
+                </button>
+                <button onclick="logoutOwner()" class="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-terracottaDark">
+                    Besitzer-Modus abmelden
+                </button>
+            </div>
         </div>
     </header>
 
     <main>
         <!-- Hero-Bereich: Rezept des Monats -->
-        <section class="relative overflow-hidden py-10 sm:py-16 lg:py-20 border-b border-sand/70">
+        <section class="relative overflow-hidden py-10 sm:py-16 border-b border-sand/70">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="bg-linen rounded-3xl p-6 sm:p-10 lg:p-12 border border-sand shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div class="bg-linen rounded-3xl p-6 sm:p-10 lg:p-12 border border-sand shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                     
                     <!-- Textspalte -->
                     <div class="lg:col-span-7 space-y-5">
@@ -139,31 +152,31 @@
                             <span>★ Rezept des Monats</span>
                         </div>
                         <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-chocolate leading-tight">
-                            Fluffige Zimtschnecken mit Bourbon-Vanille-Guss
+                            Knusprige Haussemmeln nach bayerischer Art
                         </h1>
                         <p class="text-cocoa text-base sm:text-lg leading-relaxed">
-                            Wenn der Duft von frisch gemahlenem Ceylon-Zimt, geschmolzener Butter und warmem Hefeteig durch die Küche zieht, ist das pure Geborgenheit. Außen goldbraun, innen unwiderstehlich weich.
+                            Außen herrlich rösch mit goldbrauner Kruste und feinem Ausbund, innen wattig-weich und aromatisch: Mit einer kurzen Teigruhe über Nacht gelingen diese Semmeln zum Sonntagsfrühstück wie vom Handwerksbäcker.
                         </p>
                         
                         <!-- Kennzahlen -->
-                        <div class="flex flex-wrap items-center gap-4 sm:gap-6 pt-1 text-sm text-cocoa font-medium">
+                        <div class="flex flex-wrap items-center gap-3 sm:gap-5 pt-1 text-sm text-cocoa font-medium">
                             <div class="flex items-center gap-2 bg-cream px-3.5 py-2 rounded-2xl border border-sand">
                                 <span>⏱️</span>
-                                <span>45 Min. (+ Gehzeit)</span>
+                                <span>35 Min. (+ Ruhezeit)</span>
                             </div>
                             <div class="flex items-center gap-2 bg-cream px-3.5 py-2 rounded-2xl border border-sand">
                                 <span>🧑‍🍳</span>
                                 <span>Mittel</span>
                             </div>
                             <div class="flex items-center gap-2 bg-cream px-3.5 py-2 rounded-2xl border border-sand">
-                                <span>🥐</span>
-                                <span>12 Schnecken</span>
+                                <span>🥖</span>
+                                <span>10 Semmeln</span>
                             </div>
                         </div>
 
                         <!-- Call to Action -->
                         <div class="pt-3 flex flex-wrap gap-3">
-                            <button onclick="openRecipeModal('zimtschnecken')" class="bg-terracotta hover:bg-terracottaDark text-white font-semibold px-6 py-3.5 rounded-full shadow-sm transition-all cursor-pointer">
+                            <button onclick="openRecipeModal('haussemmeln')" class="bg-terracotta hover:bg-terracottaDark text-white font-semibold px-6 py-3.5 rounded-full shadow-xs transition-all cursor-pointer">
                                 Direkt zum Rezept & Timer
                             </button>
                             <a href="#rezepte" class="bg-cream hover:bg-sand/60 text-chocolate border border-sand font-semibold px-6 py-3.5 rounded-full transition-colors">
@@ -172,31 +185,29 @@
                         </div>
                     </div>
 
-                    <!-- Illustrative Grafikspalte (hochwertiges SVG) -->
+                    <!-- Typografische Cover-Karte (ohne Gebäck-SVG) -->
                     <div class="lg:col-span-5 flex justify-center">
-                        <div onclick="openRecipeModal('zimtschnecken')" class="cursor-pointer group relative w-full max-w-sm aspect-square rounded-3xl bg-gradient-to-br from-[#F6E4CE] to-[#E6C5A8] p-6 flex items-center justify-center border border-sand shadow-inner overflow-hidden">
-                            <!-- Dekorative Kreise -->
-                            <div class="absolute -top-8 -right-8 w-36 h-36 rounded-full bg-cream/40"></div>
-                            <div class="absolute -bottom-10 -left-10 w-44 h-44 rounded-full bg-terracotta/10"></div>
+                        <div onclick="openRecipeModal('haussemmeln')" class="cursor-pointer group relative w-full max-w-sm aspect-[4/3] rounded-3xl bg-gradient-to-br from-[#DFB88C] via-[#C9915C] to-[#9E6234] p-7 flex flex-col justify-between border border-sand shadow-inner overflow-hidden text-cream">
+                            <div class="flex justify-between items-start">
+                                <span class="px-3 py-1 rounded-full bg-cream/90 text-chocolate text-xs font-bold tracking-wide">
+                                    Brot & Semmeln
+                                </span>
+                                <span class="text-xs font-semibold uppercase tracking-widest text-cream/85">
+                                    Ofenfrisch
+                                </span>
+                            </div>
                             
-                            <!-- Detailreiche Zimtschnecken-Illustration -->
-                            <svg class="w-4/5 h-4/5 drop-shadow-md group-hover:scale-105 transition-transform duration-300" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <!-- Teller -->
-                                <circle cx="120" cy="126" r="96" fill="#FAF6F0" stroke="#E2D5C5" stroke-width="4"/>
-                                <circle cx="120" cy="126" r="76" stroke="#EFE6DA" stroke-width="2" stroke-dasharray="4 4"/>
-                                <!-- Gebäckkörper -->
-                                <circle cx="120" cy="120" r="68" fill="#D99B66"/>
-                                <circle cx="120" cy="120" r="62" fill="#E6B07E"/>
-                                <!-- Zimt-Spirale -->
-                                <path d="M120 120C120 112 128 108 134 114C142 122 136 136 124 138C108 140 96 126 100 110C105 90 128 82 146 92C166 104 168 134 152 152C132 172 98 168 82 146C64 120 74 82 104 68C136 54 172 74 180 108" stroke="#7A3E26" stroke-width="9" stroke-linecap="round"/>
-                                <!-- Zuckerguss-Fäden -->
-                                <path d="M76 96C98 110 144 92 168 114" stroke="#FFFDF9" stroke-width="7" stroke-linecap="round" opacity="0.92"/>
-                                <path d="M72 128C105 142 140 120 172 138" stroke="#FFFDF9" stroke-width="6" stroke-linecap="round" opacity="0.9"/>
-                                <path d="M90 154C115 160 138 148 156 158" stroke="#FFFDF9" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
-                                <!-- Sternanis & Zimtstange Deko -->
-                                <rect x="155" y="168" width="44" height="10" rx="5" transform="rotate(-25 155 168)" fill="#6E3520"/>
-                                <rect x="160" y="176" width="40" height="8" rx="4" transform="rotate(-15 160 176)" fill="#8B472E"/>
-                            </svg>
+                            <div class="my-auto py-4">
+                                <p class="font-serif italic text-cream/90 text-sm mb-1">Aus der Backstube</p>
+                                <h2 class="font-serif text-2xl sm:text-3xl font-bold leading-snug text-white group-hover:translate-x-1 transition-transform">
+                                    Bayerische Haussemmeln
+                                </h2>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-3 border-t border-cream/25 text-xs font-medium text-cream/95">
+                                <span>Weizenmehl • Backmalz • Meersalz</span>
+                                <span class="underline">Öffnen →</span>
+                            </div>
                         </div>
                     </div>
 
@@ -204,69 +215,74 @@
             </div>
         </section>
 
-        <!-- Rezepte & Filter-Bereich -->
+        <!-- Rezepte & Zutatensuche -->
         <section id="rezepte" class="py-14 sm:py-20">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                 
-                <!-- Abschnittskopf -->
+                <!-- Abschnittskopf & Zutatensuche -->
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
                     <div>
                         <span class="text-terracotta font-semibold text-sm uppercase tracking-wider">Aus dem Backofen</span>
                         <h2 class="font-serif text-3xl sm:text-4xl font-bold text-chocolate mt-1">Beliebte Backrezepte</h2>
                     </div>
 
-                    <!-- Suchfeld -->
-                    <div class="relative w-full md:w-80">
-                        <input 
-                            type="text" 
-                            id="search-input" 
-                            placeholder="Rezept oder Zutat suchen (z.B. Apfel, Zimt)..." 
-                            class="w-full pl-11 pr-10 py-3 rounded-2xl bg-white border border-sand text-chocolate placeholder-cocoa/50 focus:outline-none focus:ring-2 focus:ring-terracotta/50 focus:border-terracotta transition-all shadow-xs"
-                        >
-                        <svg class="w-5 h-5 text-cocoa/60 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
-                        <button id="clear-search" class="hidden absolute right-3 top-3 text-cocoa/60 hover:text-chocolate p-0.5" title="Suche löschen">
-                            ✕
-                        </button>
+                    <!-- Suchfeld (filtert ausschließlich nach Zutaten) -->
+                    <div class="w-full md:w-96">
+                        <div class="relative">
+                            <input 
+                                type="text" 
+                                id="search-input" 
+                                placeholder="Nach Zutat suchen (z. B. Zimt, Butter, Äpfel, Dinkelmehl)..." 
+                                class="w-full pl-11 pr-10 py-3 rounded-2xl bg-white border border-sand text-chocolate text-sm placeholder-cocoa/55 focus:outline-none focus:ring-2 focus:ring-terracotta/50 focus:border-terracotta transition-all shadow-2xs"
+                            >
+                            <svg class="w-5 h-5 text-cocoa/60 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <button id="clear-search" class="hidden absolute right-3 top-2.5 text-cocoa/60 hover:text-chocolate p-1 cursor-pointer" title="Suche löschen">
+                                ✕
+                            </button>
+                        </div>
+                        <p class="text-xs text-cocoa/80 mt-1.5 pl-1">
+                            Sucht gezielt in allen Zutatenlisten
+                        </p>
                     </div>
                 </div>
 
                 <!-- Kategorien-Filter-Leiste -->
                 <div id="kategorien" class="flex flex-wrap items-center gap-2.5 mb-8">
-                    <button data-category="Alle" class="category-btn active px-4 py-2.5 rounded-full text-sm font-semibold transition-all bg-chocolate text-cream shadow-xs cursor-pointer">
+                    <button data-category="Alle" class="category-btn active px-4 py-2.5 rounded-full text-sm font-semibold transition-all bg-chocolate text-cream shadow-2xs cursor-pointer">
                         Alle Rezepte
                     </button>
                     <button data-category="Kuchen & Torten" class="category-btn px-4 py-2.5 rounded-full text-sm font-semibold transition-all bg-linen text-cocoa hover:bg-sand/70 cursor-pointer">
-                        🍰 Kuchen & Torten
+                        Kuchen & Torten
                     </button>
                     <button data-category="Kleingebäck & Kekse" class="category-btn px-4 py-2.5 rounded-full text-sm font-semibold transition-all bg-linen text-cocoa hover:bg-sand/70 cursor-pointer">
-                        🍪 Kleingebäck & Kekse
+                        Kleingebäck & Kekse
                     </button>
-                    <button data-category="Brot & Brötchen" class="category-btn px-4 py-2.5 rounded-full text-sm font-semibold transition-all bg-linen text-cocoa hover:bg-sand/70 cursor-pointer">
-                        🥖 Brot & Brötchen
+                    <button data-category="Brot & Semmeln" class="category-btn px-4 py-2.5 rounded-full text-sm font-semibold transition-all bg-linen text-cocoa hover:bg-sand/70 cursor-pointer">
+                        Brot & Semmeln
                     </button>
                     <button data-category="Herzhaftes" class="category-btn px-4 py-2.5 rounded-full text-sm font-semibold transition-all bg-linen text-cocoa hover:bg-sand/70 cursor-pointer">
-                        🥧 Herzhaftes
+                        Herzhaftes
                     </button>
                 </div>
 
                 <!-- Ergebnis-Info -->
                 <div class="flex justify-between items-center mb-6 text-sm text-cocoa">
-                    <p id="recipe-count-label">Zeige 7 Rezepte</p>
+                    <p id="recipe-count-label">Zeige 4 Rezepte</p>
                 </div>
 
                 <!-- Rezepte-Grid -->
-                <div id="recipes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                <div id="recipes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <!-- Karten werden dynamisch per JavaScript gerendert -->
                 </div>
 
-                <!-- Leerzustand bei erfolgloser Suche -->
+                <!-- Leerzustand bei erfolgloser Zutatensuche -->
                 <div id="empty-state" class="hidden text-center py-16 bg-linen/60 rounded-3xl border border-sand">
-                    <div class="text-4xl mb-3">🥣</div>
-                    <h3 class="font-serif text-xl font-bold text-chocolate">Keine passenden Rezepte gefunden</h3>
-                    <p class="text-cocoa mt-1 mb-5">Versuche es mit einer anderen Zutat oder setze die Filter zurück.</p>
-                    <button onclick="resetFilters()" class="bg-terracotta text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-terracottaDark transition-colors">
+                    <div class="text-3xl mb-3">🥣</div>
+                    <h3 class="font-serif text-xl font-bold text-chocolate">Kein Rezept mit dieser Zutat gefunden</h3>
+                    <p class="text-cocoa mt-1 mb-5 text-sm">Versuche es mit einer anderen Zutat (z. B. Butter, Mehl, Äpfel) oder setze die Filter zurück.</p>
+                    <button onclick="resetFilters()" class="bg-terracotta text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-terracottaDark transition-colors cursor-pointer">
                         Filter zurücksetzen
                     </button>
                 </div>
@@ -285,24 +301,24 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div class="bg-cream p-6 rounded-3xl border border-sand">
-                        <div class="w-12 h-12 rounded-2xl bg-butter/50 text-chocolate flex items-center justify-center text-2xl mb-4">🧈</div>
+                        <div class="w-11 h-11 rounded-2xl bg-butter/50 text-chocolate font-serif font-bold text-lg flex items-center justify-center mb-4">1</div>
                         <h3 class="font-serif text-xl font-bold text-chocolate mb-2">Zimmertemperatur zählt</h3>
                         <p class="text-cocoa text-sm leading-relaxed">
-                            Butter, Eier und Milch verbinden sich viel geschmeidiger zu einer homogenen Emulsion, wenn sie etwa 30 Minuten vor dem Backen aus dem Kühlschrank genommen werden.
+                            Butter, Eier und Milch verbinden sich viel geschmeidiger zu einer homogenen Masse, wenn sie etwa 30 Minuten vor dem Backen aus dem Kühlschrank genommen werden.
                         </p>
                     </div>
                     <div class="bg-cream p-6 rounded-3xl border border-sand">
-                        <div class="w-12 h-12 rounded-2xl bg-terracotta/15 text-terracottaDark flex items-center justify-center text-2xl mb-4">🌡️</div>
+                        <div class="w-11 h-11 rounded-2xl bg-terracotta/15 text-terracottaDark font-serif font-bold text-lg flex items-center justify-center mb-4">2</div>
                         <h3 class="font-serif text-xl font-bold text-chocolate mb-2">Jeder Ofen tickt anders</h3>
                         <p class="text-cocoa text-sm leading-relaxed">
                             Prüfe Kuchen bereits 5 Minuten vor Ende der angegebenen Backzeit mit der Stäbchenprobe. Bleiben nur noch ein paar feuchte Krümel haften, ist der Kuchen perfekt saftig.
                         </p>
                     </div>
                     <div class="bg-cream p-6 rounded-3xl border border-sand">
-                        <div class="w-12 h-12 rounded-2xl bg-sage/25 text-chocolate flex items-center justify-center text-2xl mb-4">🌾</div>
+                        <div class="w-11 h-11 rounded-2xl bg-sage/25 text-chocolate font-serif font-bold text-lg flex items-center justify-center mb-4">3</div>
                         <h3 class="font-serif text-xl font-bold text-chocolate mb-2">Hefeteig braucht Geduld</h3>
                         <p class="text-cocoa text-sm leading-relaxed">
-                            Lieber weniger Hefe verwenden und dem Teig dafür mehr Ruhezeit gönnen. Das sorgt für ein feineres Aroma und macht Brote sowie Schnecken deutlich bekömmlicher.
+                            Lieber weniger Hefe verwenden und dem Teig dafür mehr Ruhezeit gönnen. Das sorgt für ein feineres Aroma und macht Brote sowie Semmeln deutlich bekömmlicher.
                         </p>
                     </div>
                 </div>
@@ -311,100 +327,59 @@
 
         <!-- Über mich Sektion -->
         <section id="ueber-mich" class="py-16 sm:py-20">
-            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="bg-white rounded-3xl p-8 sm:p-12 border border-sand shadow-xs grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-                    <div class="md:col-span-4 flex justify-center">
-                        <!-- Stilisiertes Porträt-Avatar SVG -->
-                        <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-gradient-to-b from-linen to-sand p-3 border-2 border-terracotta/30 flex items-center justify-center shadow-inner">
-                            <svg class="w-full h-full" viewBox="0 0 160 160" fill="none">
-                                <circle cx="80" cy="80" r="74" fill="#FAF6F0"/>
-                                <!-- Bäckerin Illustration -->
-                                <path d="M40 144C44 118 60 108 80 108C100 108 116 118 120 144" fill="#C86D51"/>
-                                <path d="M62 109L80 128L98 109" fill="#FAF6F0"/>
-                                <!-- Haare hinten -->
-                                <circle cx="80" cy="70" r="32" fill="#4A2E22"/>
-                                <!-- Gesicht -->
-                                <circle cx="80" cy="74" r="24" fill="#F3D2B8"/>
-                                <!-- Haare vorne -->
-                                <path d="M56 70C56 54 68 46 80 46C92 46 104 54 104 70C96 62 88 60 80 60C72 60 64 62 56 70Z" fill="#4A2E22"/>
-                                <!-- Augen & Lächeln -->
-                                <circle cx="72" cy="74" r="2.2" fill="#3D261C"/>
-                                <circle cx="88" cy="74" r="2.2" fill="#3D261C"/>
-                                <path d="M74 84C77 88 83 88 86 84" stroke="#3D261C" stroke-width="2.2" stroke-linecap="round"/>
-                                <!-- Kochmütze -->
-                                <path d="M62 48C56 44 56 32 66 30C70 22 90 22 94 30C104 32 104 44 98 48H62Z" fill="#FFFFFF" stroke="#E8DDD0" stroke-width="2"/>
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="md:col-span-8 space-y-4 text-center md:text-left">
-                        <span class="text-terracotta font-semibold text-sm uppercase tracking-wider">Hallo & Herzlich Willkommen</span>
-                        <h2 class="font-serif text-3xl font-bold text-chocolate">Ich bin Clara – leidenschaftliche Hobbybäckerin</h2>
-                        <p class="text-cocoa leading-relaxed">
-                            Auf <strong>Backlust & Ofenglück</strong> teile ich seit 2021 meine liebsten Familienrezepte, gelingsichere Sonntagskuchen und knusprige Sauerteig-Experimente. Für mich gibt es kaum etwas Schöneres, als Mehl an den Händen zu spüren und frisch gebackenen Kuchen mit lieben Menschen zu teilen.
-                        </p>
-                        <p class="text-cocoa leading-relaxed">
-                            Alle Rezepte hier sind mehrfach in meiner eigenen kleinen Küche erprobt – ohne unnötigen Schnickschnack, dafür mit ehrlichen Zutaten und viel Herz.
-                        </p>
-                    </div>
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-3xl p-8 sm:p-12 border border-sand shadow-2xs text-center space-y-4">
+                    <span class="text-terracotta font-semibold text-sm uppercase tracking-wider">Hallo & Herzlich Willkommen</span>
+                    <h2 class="font-serif text-3xl font-bold text-chocolate">Schön, dass du in meiner Backstube vorbeischaust</h2>
+                    <p class="text-cocoa leading-relaxed max-w-2xl mx-auto">
+                        Auf <strong>Backlust & Ofenglück</strong> sammle ich meine liebsten Familienrezepte, gelingsichere Sonntagskuchen und knusprige Semmel- und Brotrezepte. Alle Rezepte sind mehrfach in meiner eigenen Küche erprobt – ohne unnötigen Schnickschnack, dafür mit ehrlichen Zutaten und viel Herz.
+                    </p>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Footer mit Newsletter -->
-    <footer class="bg-chocolate text-cream/90 pt-16 pb-10">
+    <!-- Kompakter Footer (ohne Newsletter, mit dezentem Besitzer-Login) -->
+    <footer class="bg-chocolate text-cream/90 py-10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-12 border-b border-cream/15">
-                
-                <!-- Brand Info -->
-                <div class="lg:col-span-5 space-y-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-terracotta text-cream flex items-center justify-center font-serif font-bold">B</div>
-                        <span class="font-serif text-2xl font-bold text-cream">Backlust & Ofenglück</span>
-                    </div>
-                    <p class="text-cream/75 text-sm leading-relaxed max-w-md">
-                        Dein gemütlicher Ort für erprobte Backrezepte, saisonale Kuchenideen und das kleine Glück aus dem Backofen.
-                    </p>
-                </div>
-
-                <!-- Newsletter Formular -->
-                <div class="lg:col-span-7">
-                    <div class="bg-cocoa/60 rounded-3xl p-6 sm:p-8 border border-cream/10">
-                        <h3 class="font-serif text-xl sm:text-2xl font-bold text-cream">Sonntagspost aus der Backstube</h3>
-                        <p class="text-cream/80 text-sm mt-1.5 mb-5">
-                            Erhalte jeden zweiten Sonntag ein neues Lieblingsrezept und saisonale Backideen direkt in dein Postfach.
-                        </p>
-                        <form id="newsletter-form" class="flex flex-col sm:flex-row gap-3">
-                            <input 
-                                type="email" 
-                                id="newsletter-email"
-                                required
-                                placeholder="Deine E-Mail-Adresse..." 
-                                class="flex-1 px-4 py-3 rounded-2xl bg-cream text-chocolate placeholder-cocoa/60 focus:outline-none focus:ring-2 focus:ring-terracotta"
-                            >
-                            <button type="submit" class="bg-terracotta hover:bg-terracottaDark text-white font-semibold px-6 py-3 rounded-2xl transition-colors cursor-pointer whitespace-nowrap">
-                                Kostenlos abonnieren
-                            </button>
-                        </form>
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-6 pb-8 border-b border-cream/15">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-terracotta text-cream flex items-center justify-center font-serif font-bold">B</div>
+                    <div>
+                        <span class="font-serif text-xl font-bold text-cream block">Backlust & Ofenglück</span>
+                        <span class="text-xs text-cream/70">Dein gemütlicher Ort für erprobte Backrezepte</span>
                     </div>
                 </div>
 
-            </div>
-
-            <div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-cream/60">
-                <p>© 2026 Backlust & Ofenglück – Mit Liebe gebacken.</p>
-                <div class="flex gap-6">
+                <div class="flex flex-wrap items-center gap-6 text-sm text-cream/80">
                     <a href="#rezepte" class="hover:text-cream transition-colors">Rezepte</a>
                     <a href="#back-tipps" class="hover:text-cream transition-colors">Back-Tipps</a>
                     <a href="#ueber-mich" class="hover:text-cream transition-colors">Über mich</a>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-cream/65">
+                <p>© 2026 Backlust & Ofenglück – Mit Liebe gebacken.</p>
+                
+                <!-- Dezenter Besitzer-Login Link -->
+                <div>
+                    <button id="footer-login-btn" onclick="openLoginModal()" class="inline-flex items-center gap-1.5 text-cream/70 hover:text-cream transition-colors cursor-pointer py-1 px-2 rounded-lg">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span>Besitzer-Login</span>
+                    </button>
+                    <span id="footer-owner-status" class="hidden inline-flex items-center gap-2 text-butter font-medium">
+                        <span>● Besitzer-Modus aktiv</span>
+                        <button onclick="logoutOwner()" class="underline hover:text-white cursor-pointer">Abmelden</button>
+                    </span>
                 </div>
             </div>
         </div>
     </footer>
 
     <!-- =====================================================================
-         MODAL 1: REZEPT-DETAILANSICHT (Zutatenrechner, Schritte, Back-Timer)
+         MODAL 1: REZEPT-DETAILANSICHT (Zutatenrechner, Reaktionen, Schritte, Timer)
     ====================================================================== -->
     <div id="recipe-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-chocolate/60 backdrop-blur-xs p-3 sm:p-6" role="dialog" aria-modal="true">
         <div class="min-h-full flex items-center justify-center">
@@ -414,7 +389,7 @@
                 <div class="sticky top-0 z-20 flex items-center justify-between px-6 py-4 bg-cream/95 backdrop-blur-md border-b border-sand">
                     <div class="flex items-center gap-2.5">
                         <span id="modal-category-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-terracotta/15 text-terracottaDark">Kategorie</span>
-                        <span id="modal-custom-badge" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-sage/25 text-chocolate">Eigenes Rezept</span>
+                        <span id="modal-custom-badge" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-sage/25 text-chocolate">Neu hinzugefügt</span>
                     </div>
                     <button onclick="closeRecipeModal()" aria-label="Schließen" class="w-10 h-10 rounded-full bg-linen hover:bg-sand text-chocolate flex items-center justify-center transition-colors cursor-pointer">
                         ✕
@@ -424,19 +399,27 @@
                 <!-- Modal Inhalt -->
                 <div class="p-6 sm:p-8 space-y-8 max-h-[82vh] overflow-y-auto">
                     
-                    <!-- Titel & Illustration -->
+                    <!-- Titel & Cover/Foto -->
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                        <div id="modal-illustration" class="md:col-span-4 aspect-square rounded-2xl bg-linen border border-sand flex items-center justify-center p-5">
-                            <!-- Wird per JS gefüllt -->
+                        <div id="modal-cover-container" class="md:col-span-5 aspect-[4/3] rounded-2xl overflow-hidden border border-sand shadow-2xs">
+                            <!-- Wird per JS gefüllt (hochgeladenes Foto oder typografisches Cover) -->
                         </div>
-                        <div class="md:col-span-8 space-y-3">
+                        <div class="md:col-span-7 space-y-3">
                             <h2 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-chocolate">Rezepttitel</h2>
                             <p id="modal-description" class="text-cocoa leading-relaxed text-sm sm:text-base">Beschreibung</p>
                             
-                            <div class="flex flex-wrap gap-3 pt-2 text-xs sm:text-sm font-medium text-chocolate">
+                            <div class="flex flex-wrap gap-2.5 pt-1 text-xs sm:text-sm font-medium text-chocolate">
                                 <span id="modal-time" class="bg-linen px-3.5 py-2 rounded-xl border border-sand">⏱️ 30 Min.</span>
                                 <span id="modal-difficulty" class="bg-linen px-3.5 py-2 rounded-xl border border-sand">🧑‍🍳 Einfach</span>
                                 <span id="modal-base-yield" class="bg-linen px-3.5 py-2 rounded-xl border border-sand">🍽️ 12 Stück</span>
+                            </div>
+
+                            <!-- Emoticon-Reaktionen im Detail-Modal -->
+                            <div class="pt-2">
+                                <p class="text-xs font-semibold text-cocoa mb-2">Wie gefällt dir dieses Rezept?</p>
+                                <div id="modal-reactions" class="flex flex-wrap items-center gap-2.5">
+                                    <!-- Reaktionsbuttons per JS -->
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -444,7 +427,7 @@
                     <!-- Integrierter Back-Timer -->
                     <div class="bg-linen rounded-2xl p-5 border border-sand flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div class="flex items-center gap-3.5">
-                            <div class="w-11 h-11 rounded-2xl bg-terracotta text-white flex items-center justify-center text-xl shadow-xs">
+                            <div class="w-11 h-11 rounded-2xl bg-terracotta text-white flex items-center justify-center text-xl shadow-2xs">
                                 ⏲️
                             </div>
                             <div>
@@ -454,7 +437,6 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-3">
-                            <!-- Timer-Anzeige & Feinjustierung -->
                             <div class="flex items-center bg-cream rounded-xl border border-sand px-2 py-1">
                                 <button onclick="adjustTimer(-1)" title="-1 Minute" class="w-8 h-8 rounded-lg hover:bg-linen font-bold text-cocoa cursor-pointer">-1</button>
                                 <span id="timer-display" class="font-mono text-2xl font-bold text-chocolate px-4 select-none">25:00</span>
@@ -477,7 +459,6 @@
                         <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-sand h-fit">
                             <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-sand">
                                 <h3 class="font-serif text-xl font-bold text-chocolate">Zutaten</h3>
-                                <!-- Mengenrechner -->
                                 <div class="inline-flex rounded-xl bg-linen p-1 border border-sand" role="group" aria-label="Mengenmultiplikator">
                                     <button onclick="setMultiplier(0.5)" data-mult="0.5" class="mult-btn px-2.5 py-1 rounded-lg text-xs font-bold text-cocoa hover:text-chocolate cursor-pointer">0.5x</button>
                                     <button onclick="setMultiplier(1)" data-mult="1" class="mult-btn active px-2.5 py-1 rounded-lg text-xs font-bold bg-chocolate text-cream cursor-pointer">1x</button>
@@ -508,18 +489,38 @@
     </div>
 
     <!-- =====================================================================
-         MODAL 2: NEUES REZEPT HINZUFÜGEN
+         MODAL 2: NEUES REZEPT HINZUFÜGEN (Nur für Besitzer)
     ====================================================================== -->
     <div id="add-recipe-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-chocolate/60 backdrop-blur-xs p-3 sm:p-6" role="dialog" aria-modal="true">
         <div class="min-h-full flex items-center justify-center">
             <div class="animate-modal relative w-full max-w-2xl bg-cream rounded-3xl shadow-2xl border border-sand overflow-hidden my-4">
                 
                 <div class="flex items-center justify-between px-6 py-4 bg-linen border-b border-sand">
-                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-chocolate">Neues Backrezept speichern</h2>
+                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-chocolate">Neues Backrezept einstellen</h2>
                     <button onclick="closeAddRecipeModal()" class="w-9 h-9 rounded-full bg-cream hover:bg-sand text-chocolate flex items-center justify-center cursor-pointer">✕</button>
                 </div>
 
                 <form id="new-recipe-form" class="p-6 sm:p-8 space-y-5 max-h-[82vh] overflow-y-auto">
+                    
+                    <!-- Eigenes Foto hochladen -->
+                    <div>
+                        <label class="block text-sm font-semibold text-chocolate mb-1.5">Eigenes Rezeptfoto hochladen</label>
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-2xl bg-white border border-dashed border-terracotta/50">
+                            <div id="photo-preview-box" class="w-28 h-20 rounded-xl bg-linen border border-sand flex items-center justify-center text-xs text-cocoa overflow-hidden shrink-0">
+                                Kein Foto
+                            </div>
+                            <div class="flex-1 space-y-1.5">
+                                <input 
+                                    type="file" 
+                                    id="new-photo-input" 
+                                    accept="image/*" 
+                                    class="block w-full text-xs text-cocoa file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-terracotta file:text-white hover:file:bg-terracottaDark file:cursor-pointer"
+                                >
+                                <p class="text-xs text-cocoa/75">Wird automatisch auf max. 800px optimiert. Ohne Foto wird eine elegante Rezept-Coverkarte erstellt.</p>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="sm:col-span-2">
                             <label class="block text-sm font-semibold text-chocolate mb-1">Rezeptname *</label>
@@ -531,7 +532,7 @@
                             <select id="new-category" class="w-full px-4 py-2.5 rounded-xl bg-white border border-sand focus:outline-none focus:ring-2 focus:ring-terracotta">
                                 <option value="Kuchen & Torten">Kuchen & Torten</option>
                                 <option value="Kleingebäck & Kekse">Kleingebäck & Kekse</option>
-                                <option value="Brot & Brötchen">Brot & Brötchen</option>
+                                <option value="Brot & Semmeln">Brot & Semmeln</option>
                                 <option value="Herzhaftes">Herzhaftes</option>
                             </select>
                         </div>
@@ -562,7 +563,7 @@
 
                         <div>
                             <label class="block text-sm font-semibold text-chocolate mb-1">Einheit *</label>
-                            <input type="text" id="new-yield-unit" required placeholder="z.B. Stücke, Kekse, Laib" value="Stücke" class="w-full px-4 py-2.5 rounded-xl bg-white border border-sand focus:outline-none focus:ring-2 focus:ring-terracotta">
+                            <input type="text" id="new-yield-unit" required placeholder="z.B. Stücke, Semmeln, Kekse" value="Stücke" class="w-full px-4 py-2.5 rounded-xl bg-white border border-sand focus:outline-none focus:ring-2 focus:ring-terracotta">
                         </div>
                     </div>
 
@@ -586,8 +587,8 @@
                         <button type="button" onclick="closeAddRecipeModal()" class="px-5 py-2.5 rounded-full border border-sand text-cocoa font-semibold hover:bg-linen cursor-pointer">
                             Abbrechen
                         </button>
-                        <button type="submit" class="px-6 py-2.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-semibold shadow-sm cursor-pointer">
-                            Rezept speichern
+                        <button type="submit" class="px-6 py-2.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-semibold shadow-xs cursor-pointer">
+                            Rezept veröffentlichen
                         </button>
                     </div>
                 </form>
@@ -597,362 +598,454 @@
     </div>
 
     <!-- =====================================================================
+         MODAL 3: BESITZER-LOGIN
+    ====================================================================== -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-chocolate/60 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
+        <div class="min-h-full flex items-center justify-center">
+            <div class="animate-modal relative w-full max-w-md bg-cream rounded-3xl shadow-2xl border border-sand overflow-hidden">
+                <div class="flex items-center justify-between px-6 py-4 bg-linen border-b border-sand">
+                    <h2 class="font-serif text-xl font-bold text-chocolate">Besitzer-Login</h2>
+                    <button onclick="closeLoginModal()" class="w-8 h-8 rounded-full bg-cream hover:bg-sand text-chocolate flex items-center justify-center cursor-pointer">✕</button>
+                </div>
+                <form id="owner-login-form" class="p-6 space-y-4">
+                    <p class="text-sm text-cocoa">
+                        Melde dich mit dem Besitzer-Passwort an, um neue Rezepte inklusive eigener Fotos einzustellen oder zu verwalten.
+                    </p>
+                    <div>
+                        <label class="block text-sm font-semibold text-chocolate mb-1">Passwort</label>
+                        <input 
+                            type="password" 
+                            id="owner-password-input" 
+                            required 
+                            placeholder="Passwort eingeben..." 
+                            class="w-full px-4 py-2.5 rounded-xl bg-white border border-sand focus:outline-none focus:ring-2 focus:ring-terracotta"
+                        >
+                        <p id="login-error-msg" class="hidden text-xs text-terracottaDark font-semibold mt-1.5">
+                            Das eingegebene Passwort ist leider nicht korrekt.
+                        </p>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-full border border-sand text-sm text-cocoa font-semibold hover:bg-linen cursor-pointer">
+                            Abbrechen
+                        </button>
+                        <button type="submit" class="px-5 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold cursor-pointer">
+                            Anmelden
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 4: GITHUB EXPORT (Damit alle Besucher neue Rezepte dauerhaft sehen)
+    ====================================================================== -->
+    <div id="export-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-chocolate/60 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
+        <div class="min-h-full flex items-center justify-center">
+            <div class="animate-modal relative w-full max-w-2xl bg-cream rounded-3xl shadow-2xl border border-sand overflow-hidden">
+                <div class="flex items-center justify-between px-6 py-4 bg-linen border-b border-sand">
+                    <h2 class="font-serif text-xl font-bold text-chocolate">Rezepte für GitHub Pages exportieren</h2>
+                    <button onclick="closeExportModal()" class="w-8 h-8 rounded-full bg-cream hover:bg-sand text-chocolate flex items-center justify-center cursor-pointer">✕</button>
+                </div>
+                <div class="p-6 space-y-4">
+                    <p class="text-sm text-cocoa leading-relaxed">
+                        Da GitHub Pages eine statische Website ohne Datenbank ist, werden neu angelegte Rezepte zunächst im Browser gespeichert. Kopiere diesen Code-Block und ersetze damit <code class="bg-linen px-1.5 py-0.5 rounded font-mono text-xs">const defaultRecipes = [...]</code> in deiner <code class="bg-linen px-1.5 py-0.5 rounded font-mono text-xs">index.html</code> auf GitHub, damit <strong>alle Besucher</strong> deine neuen Rezepte und Fotos dauerhaft sehen:
+                    </p>
+                    <textarea id="export-code-area" readonly rows="10" class="w-full p-4 rounded-2xl bg-white border border-sand font-mono text-xs text-chocolate focus:outline-none"></textarea>
+                    <div class="flex justify-end gap-3">
+                        <button onclick="copyExportCode()" class="bg-terracotta hover:bg-terracottaDark text-white font-semibold px-5 py-2.5 rounded-full text-sm cursor-pointer">
+                            Code in Zwischenablage kopieren
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
          JAVASCRIPT LOGIK
     ====================================================================== -->
     <script>
-        // 1. Vordefinierte SVG-Illustrationen nach Gebäck-Typ
-        const ILLUSTRATIONS = {
-            zimtschnecken: `
-                <svg class="w-full h-full" viewBox="0 0 200 200" fill="none">
-                    <rect width="200" height="200" rx="24" fill="#F5E4D0"/>
-                    <circle cx="100" cy="100" r="62" fill="#DC9E68"/>
-                    <path d="M100 100C100 93 107 90 112 95C119 102 114 114 103 116C89 118 79 105 83 91C87 74 107 67 123 76C140 86 142 112 128 128C111 145 81 142 67 122C51 100 60 67 86 55C114 42 145 60 152 90" stroke="#7A3E26" stroke-width="8" stroke-linecap="round"/>
-                    <path d="M62 80C82 92 122 76 142 96" stroke="#FFFDF9" stroke-width="6" stroke-linecap="round"/>
-                    <path d="M60 108C88 120 118 100 146 116" stroke="#FFFDF9" stroke-width="5" stroke-linecap="round"/>
-                </svg>`,
-            apfelkuchen: `
-                <svg class="w-full h-full" viewBox="0 0 200 200" fill="none">
-                    <rect width="200" height="200" rx="24" fill="#F6E9D2"/>
-                    <circle cx="100" cy="104" r="64" fill="#C9884B"/>
-                    <circle cx="100" cy="104" r="56" fill="#F3D08A"/>
-                    <!-- Apfelspalten fächerförmig -->
-                    <path d="M100 54C116 54 128 66 128 82" stroke="#D95D43" stroke-width="10" stroke-linecap="round"/>
-                    <path d="M134 74C144 88 140 106 128 118" stroke="#E06D53" stroke-width="10" stroke-linecap="round"/>
-                    <path d="M126 126C114 138 94 140 80 130" stroke="#D95D43" stroke-width="10" stroke-linecap="round"/>
-                    <path d="M72 124C60 112 58 92 68 78" stroke="#E06D53" stroke-width="10" stroke-linecap="round"/>
-                    <circle cx="100" cy="100" r="14" fill="#FAF6F0"/>
-                    <circle cx="100" cy="100" r="5" fill="#8C4A27"/>
-                </svg>`,
-            cookies: `
-                <svg class="w-full h-full" viewBox="0 0 200 200" fill="none">
-                    <rect width="200" height="200" rx="24" fill="#EFE4D6"/>
-                    <!-- Großer Cookie -->
-                    <circle cx="88" cy="108" r="46" fill="#D59558"/>
-                    <circle cx="72" cy="94" r="6" fill="#3D261C"/>
-                    <circle cx="98" cy="86" r="5" fill="#3D261C"/>
-                    <circle cx="108" cy="112" r="7" fill="#3D261C"/>
-                    <circle cx="82" cy="124" r="6" fill="#3D261C"/>
-                    <circle cx="64" cy="112" r="4.5" fill="#3D261C"/>
-                    <!-- Zweiter Cookie -->
-                    <circle cx="136" cy="78" r="32" fill="#C48246"/>
-                    <circle cx="128" cy="70" r="4.5" fill="#3D261C"/>
-                    <circle cx="146" cy="76" r="5" fill="#3D261C"/>
-                    <circle cx="134" cy="90" r="4" fill="#3D261C"/>
-                </svg>`,
-            sauerteigbrot: `
-                <svg class="w-full h-full" viewBox="0 0 200 200" fill="none">
-                    <rect width="200" height="200" rx="24" fill="#EAE2D3"/>
-                    <!-- Brotlaib -->
-                    <path d="M38 124C38 84 66 64 100 64C134 64 162 84 162 124C162 134 152 140 140 140H60C48 140 38 134 38 124Z" fill="#B6733D"/>
-                    <path d="M48 120C48 88 70 72 100 72C130 72 152 88 152 120" fill="#CC884E"/>
-                    <!-- Einschnitte -->
-                    <path d="M74 86L86 104" stroke="#FAF6F0" stroke-width="5" stroke-linecap="round"/>
-                    <path d="M96 82L108 102" stroke="#FAF6F0" stroke-width="5" stroke-linecap="round"/>
-                    <path d="M118 86L128 104" stroke="#FAF6F0" stroke-width="5" stroke-linecap="round"/>
-                </svg>`,
-            quiche: `
-                <svg class="w-full h-full" viewBox="0 0 200 200" fill="none">
-                    <rect width="200" height="200" rx="24" fill="#E8ECE2"/>
-                    <!-- Quiche-Form -->
-                    <circle cx="100" cy="102" r="64" fill="#D49B5A" stroke="#B87D3E" stroke-width="5" stroke-dasharray="10 6"/>
-                    <circle cx="100" cy="102" r="54" fill="#F2D179"/>
-                    <!-- Spinat & Tomaten -->
-                    <circle cx="80" cy="88" r="10" fill="#6D8B68"/>
-                    <circle cx="118" cy="84" r="9" fill="#C85A43"/>
-                    <circle cx="122" cy="116" r="11" fill="#6D8B68"/>
-                    <circle cx="84" cy="118" r="9" fill="#C85A43"/>
-                    <circle cx="102" cy="102" r="8" fill="#7C9A76"/>
-                </svg>`,
-            beeren_tarte: `
-                <svg class="w-full h-full" viewBox="0 0 200 200" fill="none">
-                    <rect width="200" height="200" rx="24" fill="#F7E5E2"/>
-                    <circle cx="100" cy="102" r="62" fill="#D69C63"/>
-                    <circle cx="100" cy="102" r="52" fill="#FFFDF8"/>
-                    <!-- Beeren -->
-                    <circle cx="84" cy="84" r="11" fill="#C85250"/>
-                    <circle cx="114" cy="82" r="11" fill="#C85250"/>
-                    <circle cx="122" cy="110" r="11" fill="#C85250"/>
-                    <circle cx="94" cy="120" r="11" fill="#C85250"/>
-                    <circle cx="74" cy="106" r="10" fill="#4A5578"/>
-                    <circle cx="102" cy="98" r="9" fill="#4A5578"/>
-                </svg>`,
-            focaccia: `
-                <svg class="w-full h-full" viewBox="0 0 200 200" fill="none">
-                    <rect width="200" height="200" rx="24" fill="#E9EFE4"/>
-                    <rect x="42" y="56" width="116" height="88" rx="22" fill="#DFAD6B"/>
-                    <!-- Oliven & Rosmarin -->
-                    <circle cx="72" cy="82" r="6" fill="#4B5D47"/>
-                    <circle cx="126" cy="86" r="6" fill="#4B5D47"/>
-                    <circle cx="88" cy="118" r="6" fill="#4B5D47"/>
-                    <circle cx="130" cy="116" r="6" fill="#4B5D47"/>
-                    <path d="M96 76L108 94M70 106L84 100M112 106L124 98" stroke="#5D7856" stroke-width="3.5" stroke-linecap="round"/>
-                </svg>`
+        // =========================================================================
+        // BESITZER-PASSWORT (Hier kannst du dein persönliches Passwort anpassen)
+        // =========================================================================
+        const OWNER_PASSWORD = "backen2026";
+
+        // Typografische Farbverläufe für Rezept-Cover ohne hochgeladenes Foto (keine Gebäck-SVGs)
+        const COVER_THEMES = {
+            'Kuchen & Torten': {
+                gradient: 'from-[#E6B89C] via-[#C86D51] to-[#8C432E]',
+                subtitle: 'Feines aus der Backform'
+            },
+            'Kleingebäck & Kekse': {
+                gradient: 'from-[#DFBE99] via-[#B88354] to-[#784F2D]',
+                subtitle: 'Süße Kleinigkeiten'
+            },
+            'Brot & Semmeln': {
+                gradient: 'from-[#DFB88C] via-[#C9915C] to-[#9E6234]',
+                subtitle: 'Knusprig & Ofenfrisch'
+            },
+            'Herzhaftes': {
+                gradient: 'from-[#A5B39E] via-[#7A8D73] to-[#4E5E48]',
+                subtitle: 'Würzig aus dem Ofen'
+            }
         };
 
-        // 2. Standard-Rezeptdatenbank (7 abwechslungsreiche deutsche Rezepte)
-        const DEFAULT_RECIPES = [
+        // 4 Standard-Rezepte (inkl. "Brot & Semmeln")
+        const defaultRecipes = [
             {
-                id: 'zimtschnecken',
-                title: 'Fluffige Zimtschnecken mit Vanilleguss',
-                category: 'Kleingebäck & Kekse',
-                time: '45 Min.',
-                bakeMinutes: 22,
+                id: 'haussemmeln',
+                title: 'Knusprige Bayerischer-Art Haussemmeln',
+                category: 'Brot & Semmeln',
+                time: '35 Min.',
+                bakeMinutes: 20,
                 difficulty: 'Mittel',
-                yieldAmount: 12,
-                yieldUnit: 'Schnecken',
-                illustrationKey: 'zimtschnecken',
-                description: 'Goldbraun gebackene Hefeschnecken mit aromatischer Ceylon-Zimt-Butterfüllung und cremigem Vanille-Frischkäseguss.',
+                yieldAmount: 10,
+                yieldUnit: 'Semmeln',
+                image: '',
+                description: 'Außen goldbraun und rösch, innen wattig-weich: Mit etwas Backmalz und einer kurzen Ruhezeit gelingen diese Frühstückssemmeln wie frisch vom Handwerksbäcker.',
                 ingredients: [
                     { amount: 500, unit: 'g', name: 'Weizenmehl Type 550' },
-                    { amount: 250, unit: 'ml', name: 'lauwarme Vollmilch' },
-                    { amount: 75, unit: 'g', name: 'weiche Butter (für den Teig)' },
-                    { amount: 60, unit: 'g', name: 'feiner Zucker' },
-                    { amount: 0.5, unit: 'Würfel', name: 'frische Hefe (21 g)' },
-                    { amount: 1, unit: 'Prise', name: 'Meersalz' },
-                    { amount: 80, unit: 'g', name: 'weiche Butter (für die Füllung)' },
-                    { amount: 80, unit: 'g', name: 'brauner Rohrzucker' },
-                    { amount: 2, unit: 'EL', name: 'gemahlener Ceylon-Zimt' },
-                    { amount: 100, unit: 'g', name: 'Frischkäse & 60 g Puderzucker (Guss)' }
+                    { amount: 300, unit: 'ml', name: 'kaltes Wasser' },
+                    { amount: 10, unit: 'g', name: 'frische Hefe' },
+                    { amount: 10, unit: 'g', name: 'Meersalz' },
+                    { amount: 10, unit: 'g', name: 'weiche Butter' },
+                    { amount: 1, unit: 'TL', name: 'inaktives Backmalz (oder Honig)' }
                 ],
                 steps: [
-                    'Frische Hefe mit 1 TL Zucker in der lauwarmen Milch auflösen und 10 Minuten ruhen lassen.',
-                    'Mehl, restlichen Zucker, Salz, weiche Butter und die Hefemilch ca. 8 Minuten zu einem glatten, elastischen Teig verkneten. Abgedeckt 60 Minuten gehen lassen.',
-                    'Den Teig auf einer leicht bemehlten Fläche zu einem Rechteck (ca. 40 x 30 cm) ausrollen. Mit weicher Butter bestreichen und gleichmäßig mit braunem Zucker und Zimt bestreuen.',
-                    'Von der langen Seite her straff aufrollen und in 12 gleichmäßige Scheiben schneiden. In eine gefettete Auflaufform setzen und nochmals 25 Minuten gehen lassen.',
-                    'Im vorgeheizten Backofen bei 180 °C Ober-/Unterhitze ca. 20–22 Minuten goldbraun backen. Noch warm mit dem glatt gerührten Vanille-Frischkäseguss bestreichen.'
+                    'Mehl, zerbröckelte Hefe, Wasser, Backmalz und weiche Butter 5 Minuten auf langsamer Stufe verkneten. Dann das Salz zugeben und weitere 5 Minuten zu einem geschmeidigen, glatten Teig kneten.',
+                    'Den Teig abgedeckt 45 Minuten bei Raumtemperatur ruhen lassen.',
+                    'Den Teig in 10 gleich große Stücke (à ca. 80 g) teilen und jedes Stück rund schleifen. Auf ein bemehltes Küchentuch legen und 20 Minuten entspannen lassen.',
+                    'Mit einem Semmeldrücker (oder einem Kochlöffelstiel) tief eindrücken und mit dem Schluss nach unten auf ein gelochtes Backblech setzen. Nochmals 25 Minuten gehen lassen.',
+                    'Backofen auf 230 °C Ober-/Unterhitze (mit einer feuerfesten Schale Wasser auf dem Boden) vorheizen. Semmeln umdrehen, mit Wasser besprühen und 18–20 Minuten goldbraun backen.'
                 ]
             },
             {
-                id: 'apfelkuchen',
-                title: 'Versunkener Apfelkuchen mit Mandeln',
+                id: 'apfel-zimt-kuchen',
+                title: 'Omas saftiger Apfel-Zimt-Rührkuchen',
                 category: 'Kuchen & Torten',
                 time: '55 Min.',
                 bakeMinutes: 40,
                 difficulty: 'Einfach',
                 yieldAmount: 12,
                 yieldUnit: 'Stücke',
-                illustrationKey: 'apfelkuchen',
-                description: 'Ein echter Klassiker aus Omas Backbuch: herrlich saftiger Rührteig mit säuerlichen Boskoop-Äpfeln und gerösteten Mandelblättchen.',
+                image: '',
+                description: 'Herrlich unkomplizierter Sonntagskuchen mit säuerlichen Boskoop-Äpfeln, einer feinen Zimtnote und knusprigen Mandelblättchen.',
                 ingredients: [
-                    { amount: 4, unit: 'Stück', name: 'säuerliche Äpfel (z.B. Boskoop oder Elstar)' },
+                    { amount: 4, unit: 'Stück', name: 'säuerliche Äpfel (z. B. Boskoop)' },
                     { amount: 200, unit: 'g', name: 'weiche Butter' },
                     { amount: 160, unit: 'g', name: 'Zucker' },
-                    { amount: 1, unit: 'Pck.', name: 'Bourbon-Vanillezucker' },
-                    { amount: 4, unit: 'Stück', name: 'Eier (Größe M, zimmerwarm)' },
+                    { amount: 1, unit: 'Pck.', name: 'Vanillezucker' },
+                    { amount: 4, unit: 'Stück', name: 'Eier (Größe M)' },
                     { amount: 250, unit: 'g', name: 'Weizenmehl Type 405' },
                     { amount: 2, unit: 'TL', name: 'Backpulver' },
-                    { amount: 3, unit: 'EL', name: 'Milch' },
-                    { amount: 40, unit: 'g', name: 'Mandelblättchen & 2 EL Aprikosenmarmelade' }
+                    { amount: 1, unit: 'TL', name: 'gemahlener Zimt' },
+                    { amount: 40, unit: 'g', name: 'Mandelblättchen' }
                 ],
                 steps: [
                     'Eine Springform (26 cm) einfetten und den Backofen auf 180 °C Ober-/Unterhitze vorheizen.',
                     'Äpfel schälen, vierteln, entkernen und auf der gewölbten Seite mehrmals fächerförmig einschneiden.',
-                    'Weiche Butter, Zucker und Vanillezucker 4 Minuten cremig aufschlagen. Die Eier einzeln nacheinander unterrühren.',
-                    'Mehl und Backpulver mischen und abwechselnd mit der Milch kurz unterheben. Den Teig in die Form streichen und die Apfelspalten dicht aneinander hineindrücken.',
-                    'Mit Mandelblättchen bestreuen und 40 Minuten backen. Nach dem Backen direkt mit erwärmter Aprikosenmarmelade bepinseln.'
+                    'Butter, Zucker und Vanillezucker 4 Minuten cremig aufschlagen. Eier einzeln unterrühren.',
+                    'Mehl, Backpulver und Zimt mischen und kurz unterheben. Teig in die Form füllen, Äpfel dicht hineindrücken und mit Mandelblättchen bestreuen.',
+                    'Ca. 40 Minuten goldbraun backen (Stäbchenprobe machen).'
                 ]
             },
             {
-                id: 'schoko-cookies',
-                title: 'Soft-Baked Schoko-Meersalz-Cookies',
+                id: 'braune-butter-cookies',
+                title: 'Braune-Butter Schokochip-Cookies',
                 category: 'Kleingebäck & Kekse',
-                time: '30 Min.',
+                time: '35 Min.',
                 bakeMinutes: 12,
                 difficulty: 'Einfach',
                 yieldAmount: 16,
                 yieldUnit: 'Cookies',
-                illustrationKey: 'cookies',
-                description: 'Außen zart knusprig, innen herrlich weich und schokoladig – mit grob gehackter Zartbitterschokolade und einer Prise Meersalzflocken.',
+                image: '',
+                description: 'Nussig gebräunte Butter trifft auf grob gehackte Zartbitterschokolade und eine feine Prise Meersalzflocken – innen weich, am Rand zart knusprig.',
                 ingredients: [
-                    { amount: 150, unit: 'g', name: 'geschmolzene, leicht abgekühlte Butter' },
-                    { amount: 120, unit: 'g', name: 'brauner Zucker' },
-                    { amount: 70, unit: 'g', name: 'weißer Zucker' },
-                    { amount: 1, unit: 'Stück', name: 'Ei (Größe M)' },
+                    { amount: 150, unit: 'g', name: 'Butter (zum Bräunen)' },
+                    { amount: 120, unit: 'g', name: 'brauner Rohrzucker' },
+                    { amount: 65, unit: 'g', name: 'weißer Zucker' },
+                    { amount: 1, unit: 'Stück', name: 'Ei (Größe M, zimmerwarm)' },
                     { amount: 1, unit: 'TL', name: 'Vanilleextrakt' },
-                    { amount: 240, unit: 'g', name: 'Weizenmehl Type 405' },
+                    { amount: 230, unit: 'g', name: 'Weizenmehl Type 405' },
                     { amount: 0.5, unit: 'TL', name: 'Natron' },
-                    { amount: 200, unit: 'g', name: 'grob gehackte Zartbitterschokolade (70%)' },
-                    { amount: 1, unit: 'Prise', name: 'grobe Meersalzflocken zum Bestreuen' }
+                    { amount: 200, unit: 'g', name: 'Zartbitterschokolade (grob gehackt)' },
+                    { amount: 1, unit: 'Prise', name: 'Meersalzflocken' }
                 ],
                 steps: [
-                    'Backofen auf 175 °C Ober-/Unterhitze vorheizen und zwei Backbleche mit Backpapier auslegen.',
-                    'Geschmolzene Butter mit braunem und weißem Zucker glatt rühren. Ei und Vanilleextrakt unterrühren.',
-                    'Mehl und Natron mischen und nur so lange unterheben, bis ein gleichmäßiger Teig entsteht. Gehackte Schokolade unterheben.',
-                    'Mit einem Eisportionierer oder zwei Löffeln 16 Teigkugeln mit ausreichend Abstand auf die Bleche setzen.',
-                    '11–12 Minuten backen, bis die Ränder goldbraun sind, die Mitte aber noch weich wirkt. Sofort mit Meersalzflocken bestreuen und auf dem Blech auskühlen lassen.'
-                ]
-            },
-            {
-                id: 'landbrot',
-                title: 'Knuspriges Dinkel-Landbrot im Topf',
-                category: 'Brot & Brötchen',
-                time: '35 Min.',
-                bakeMinutes: 45,
-                difficulty: 'Mittel',
-                yieldAmount: 1,
-                yieldUnit: 'Laib',
-                illustrationKey: 'sauerteigbrot',
-                description: 'Dank der Backmethode im gusseisernen Topf gelingt dieses aromatische Dinkel-Mischbrot mit splitternder Kruste und saftiger Krume mühelos.',
-                ingredients: [
-                    { amount: 400, unit: 'g', name: 'Dinkelmehl Type 630' },
-                    { amount: 150, unit: 'g', name: 'Roggenvollkornmehl' },
-                    { amount: 380, unit: 'ml', name: 'lauwarmes Wasser' },
-                    { amount: 10, unit: 'g', name: 'frische Hefe' },
-                    { amount: 12, unit: 'g', name: 'Meersalz' },
-                    { amount: 1, unit: 'TL', name: 'Brotgewürz (Kümmel, Fenchel, Koriander)' },
-                    { amount: 1, unit: 'EL', name: 'Apfelessig' }
-                ],
-                steps: [
-                    'Hefe im lauwarmen Wasser auflösen. Mehle, Salz, Brotgewürz und Apfelessig hinzufügen und alles 6–8 Minuten zu einem geschmeidigen Teig kneten.',
-                    'Abgedeckt in einer leicht geölten Schüssel 90 Minuten gehen lassen, dabei nach 45 Minuten einmal rundherum dehnen und falten.',
-                    'Einen gusseisernen Topf samt Deckel im Backofen auf 240 °C Ober-/Unterhitze kräftig vorheizen.',
-                    'Den Teig auf einer bemehlten Arbeitsfläche straff rundwirken, oben dreimal schräg einschneiden und vorsichtig in den heißen Topf legen.',
-                    'Mit Deckel 30 Minuten backen, anschließend Deckel abnehmen und weitere 15 Minuten bei 210 °C knusprig ausbacken.'
-                ]
-            },
-            {
-                id: 'spinat-quiche',
-                title: 'Herzhafte Blattspinat-Feta-Quiche',
-                category: 'Herzhaftes',
-                time: '50 Min.',
-                bakeMinutes: 35,
-                difficulty: 'Mittel',
-                yieldAmount: 8,
-                yieldUnit: 'Stücke',
-                illustrationKey: 'quiche',
-                description: 'Mürber Vollkorn-Butterboden gefüllt mit jungem Blattspinat, würzigem Schafskäse, gerösteten Pinienkernen und einem cremigen Guss.',
-                ingredients: [
-                    { amount: 220, unit: 'g', name: 'Dinkelmehl Type 630' },
-                    { amount: 110, unit: 'g', name: 'kalte Butter in Würfeln' },
-                    { amount: 1, unit: 'Stück', name: 'Ei (für den Mürbeteig)' },
-                    { amount: 0.5, unit: 'TL', name: 'Salz' },
-                    { amount: 300, unit: 'g', name: 'frischer Blattspinat' },
-                    { amount: 150, unit: 'g', name: 'Feta-Käse' },
-                    { amount: 3, unit: 'Stück', name: 'Eier (für den Guss)' },
-                    { amount: 200, unit: 'g', name: 'Schmand oder Crème fraîche' },
-                    { amount: 25, unit: 'g', name: 'geröstete Pinienkerne & Muskatnuss' }
-                ],
-                steps: [
-                    'Mehl, kalte Butterwürfel, 1 Ei und Salz rasch zu einem glatten Mürbeteig verkneten. In eine Tarteform (26 cm) drücken, einen Rand hochziehen und 20 Minuten kalt stellen.',
-                    'Den Boden mehrfach mit einer Gabel einstechen und bei 190 °C ca. 12 Minuten vorbacken.',
-                    'Blattspinat waschen, in einer Pfanne kurz zusammenfallen lassen und gut ausdrücken. Auf dem vorgebackenen Boden verteilen.',
-                    'Eier mit Schmand, Salz, Pfeffer und frisch geriebener Muskatnuss verquirlen. Über den Spinat gießen, Feta darüberbröckeln und mit Pinienkernen bestreuen.',
-                    'Bei 185 °C Ober-/Unterhitze ca. 35 Minuten goldbraun backen.'
-                ]
-            },
-            {
-                id: 'beeren-tarte',
-                title: 'Sommerliche Vanille-Beeren-Tarte',
-                category: 'Kuchen & Torten',
-                time: '60 Min.',
-                bakeMinutes: 25,
-                difficulty: 'Anspruchsvoll',
-                yieldAmount: 10,
-                yieldUnit: 'Stücke',
-                illustrationKey: 'beeren_tarte',
-                description: 'Knuspriger Mandel-Mürbeteig mit feiner Bourbon-Vanillecreme und einer bunten Krone aus frischen Himbeeren und Heidelbeeren.',
-                ingredients: [
-                    { amount: 200, unit: 'g', name: 'Weizenmehl Type 405' },
-                    { amount: 40, unit: 'g', name: 'gemahlene Mandeln' },
-                    { amount: 110, unit: 'g', name: 'kalte Butter' },
-                    { amount: 65, unit: 'g', name: 'Puderzucker' },
-                    { amount: 1, unit: 'Stück', name: 'Eigelb' },
-                    { amount: 400, unit: 'ml', name: 'Vollmilch' },
-                    { amount: 1, unit: 'Pck.', name: 'Vanillepuddingpulver' },
-                    { amount: 150, unit: 'g', name: 'Mascarpone' },
-                    { amount: 350, unit: 'g', name: 'gemischte frische Beeren' }
-                ],
-                steps: [
-                    'Mehl, Mandeln, kalte Butter, Puderzucker und Eigelb zu einem Mürbeteig verkneten. 30 Minuten kühlen, dann in eine Tarteform drücken und bei 180 °C ca. 20–25 Minuten blindbacken.',
-                    'Aus Milch, Puddingpulver und 2 EL Zucker einen festen Vanillepudding kochen, mit Frischhaltefolie direkt auf der Oberfläche abdecken und abkühlen lassen.',
-                    'Den kalten Pudding glatt rühren und die Mascarpone cremig unterheben.',
-                    'Die Vanillecreme auf den ausgekühlten Tarteboden streichen und dicht mit gewaschenen Beeren belegen.'
+                    'Butter in einem kleinen Topf bei mittlerer Hitze schmelzen und unter Rühren köcheln lassen, bis sie goldbraun ist und nussig duftet. In eine Schüssel umfüllen und 10 Minuten abkühlen lassen.',
+                    'Beide Zuckersorten mit der braunen Butter glatt rühren, dann Ei und Vanilleextrakt unterrühren.',
+                    'Mehl und Natron mischen und kurz unterheben. Gehackte Zartbitterschokolade unterkneten.',
+                    'Backofen auf 175 °C Ober-/Unterhitze vorheizen. 16 Teigkugeln mit Abstand auf zwei Backbleche setzen.',
+                    '11–12 Minuten backen, bis die Ränder goldbraun sind. Sofort mit Meersalzflocken bestreuen und auf dem Blech abkühlen lassen.'
                 ]
             },
             {
                 id: 'rosmarin-focaccia',
-                title: 'Luftige Rosmarin-Oliven-Focaccia',
-                category: 'Brot & Brötchen',
+                title: 'Herzhafte Rosmarin-Focaccia mit Meersalz',
+                category: 'Herzhaftes',
                 time: '40 Min.',
-                bakeMinutes: 25,
+                bakeMinutes: 24,
                 difficulty: 'Einfach',
                 yieldAmount: 8,
                 yieldUnit: 'Stücke',
-                illustrationKey: 'focaccia',
-                description: 'Italienisches Fladenbrot mit bestem Olivenöl, frischen Rosmarinnadeln, grünen Oliven und grobem Meersalz.',
+                image: '',
+                description: 'Luftiges italienisches Fladenbrot mit fruchtigem Olivenöl, frischem Rosmarin, Kirschtomaten und grobem Meersalz.',
                 ingredients: [
-                    { amount: 500, unit: 'g', name: 'Weizenmehl Type 550' },
+                    { amount: 500, unit: 'g', name: 'Dinkelmehl Type 630 (oder Weizenmehl 550)' },
                     { amount: 370, unit: 'ml', name: 'lauwarmes Wasser' },
                     { amount: 12, unit: 'g', name: 'frische Hefe' },
                     { amount: 4, unit: 'EL', name: 'natives Olivenöl extra' },
                     { amount: 10, unit: 'g', name: 'Meersalz' },
-                    { amount: 80, unit: 'g', name: 'entsteinte grüne Oliven' },
+                    { amount: 150, unit: 'g', name: 'Kirschtomaten (halbiert)' },
                     { amount: 3, unit: 'Zweige', name: 'frischer Rosmarin' }
                 ],
                 steps: [
                     'Hefe im lauwarmen Wasser auflösen. Mehl, Salz und 2 EL Olivenöl zugeben und zu einem weichen Teig verrühren. Abgedeckt 90 Minuten gehen lassen.',
-                    'Ein Backblech großzügig mit 1 EL Olivenöl einpinseln, den Teig vorsichtig darauf geben und sanft in die Ecken ziehen. Weitere 30 Minuten ruhen lassen.',
-                    'Mit eingeölten Fingerspitzen typische Mulden tief in den Teig drücken. Mit restlichem Olivenöl beträufeln, Oliven, Rosmarin und grobes Meersalz darauf verteilen.',
-                    'Bei 220 °C Ober-/Unterhitze ca. 22–25 Minuten goldgelb und knusprig backen.'
+                    'Ein Backblech mit 1 EL Olivenöl einpinseln, den Teig vorsichtig darauf geben und sanft in Form ziehen. Weitere 30 Minuten ruhen lassen.',
+                    'Mit eingeölten Fingerspitzen tiefe Mulden in den Teig drücken. Mit restlichem Olivenöl beträufeln und Kirschtomaten, Rosmarinnadeln sowie grobes Meersalz verteilen.',
+                    'Bei 220 °C Ober-/Unterhitze ca. 22–24 Minuten goldgelb und knusprig backen.'
                 ]
             }
         ];
 
-        // 3. Anwendungszustand (State) & LocalStorage
-        const STORAGE_KEY = 'backlust_custom_recipes_v1';
+        // Speicher-Schlüssel
+        const CUSTOM_RECIPES_KEY = 'backlust_custom_recipes_v2';
+        const REACTIONS_COUNTS_KEY = 'backlust_reaction_counts_v2';
+        const USER_VOTES_KEY = 'backlust_user_votes_v2';
+        const OWNER_SESSION_KEY = 'backlust_owner_logged_in';
+
+        // State
         let recipes = [];
         let activeCategory = 'Alle';
         let searchQuery = '';
         let currentModalRecipe = null;
         let currentMultiplier = 1;
+        let isOwnerLoggedIn = false;
+        let uploadedPhotoDataUrl = '';
 
-        // Timer-Variablen
+        // Reaktionen State
+        let reactionCounts = {}; // { recipeId: { heart: 0, yummy: 0, thumbs: 0 } }
+        let userVotes = {};      // { recipeId: { heart: false, yummy: false, thumbs: false } }
+
+        // Timer State
         let timerSeconds = 25 * 60;
         let initialTimerSeconds = 25 * 60;
         let timerInterval = null;
         let isTimerRunning = false;
 
-        // Initialisierung beim Laden der Seite
+        // Initialisierung
         document.addEventListener('DOMContentLoaded', () => {
+            checkOwnerSession();
             loadRecipes();
+            loadReactions();
             renderRecipes();
             setupEventListeners();
         });
 
+        // =========================================================================
+        // 1. BESITZER-AUTHENTIFIZIERUNG & UI-STEUERUNG
+        // =========================================================================
+        function checkOwnerSession() {
+            isOwnerLoggedIn = sessionStorage.getItem(OWNER_SESSION_KEY) === 'true';
+            updateOwnerUI();
+        }
+
+        function updateOwnerUI() {
+            const desktopControls = document.getElementById('owner-header-controls');
+            const mobileAddBtn = document.getElementById('mobile-add-btn');
+            const mobileOwnerControls = document.getElementById('mobile-owner-controls');
+            const footerLoginBtn = document.getElementById('footer-login-btn');
+            const footerOwnerStatus = document.getElementById('footer-owner-status');
+
+            if (isOwnerLoggedIn) {
+                desktopControls.classList.remove('hidden');
+                desktopControls.classList.add('flex');
+                mobileAddBtn.classList.remove('hidden');
+                mobileOwnerControls.classList.remove('hidden');
+                footerLoginBtn.classList.add('hidden');
+                footerOwnerStatus.classList.remove('hidden');
+            } else {
+                desktopControls.classList.add('hidden');
+                desktopControls.classList.remove('flex');
+                mobileAddBtn.classList.add('hidden');
+                mobileOwnerControls.classList.add('hidden');
+                footerLoginBtn.classList.remove('hidden');
+                footerOwnerStatus.classList.add('hidden');
+            }
+        }
+
+        function openLoginModal() {
+            document.getElementById('login-error-msg').classList.add('hidden');
+            document.getElementById('owner-password-input').value = '';
+            document.getElementById('login-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('owner-password-input').focus(), 50);
+        }
+
+        function closeLoginModal() {
+            document.getElementById('login-modal').classList.add('hidden');
+        }
+
+        function handleOwnerLogin(e) {
+            e.preventDefault();
+            const input = document.getElementById('owner-password-input').value;
+            if (input === OWNER_PASSWORD) {
+                isOwnerLoggedIn = true;
+                sessionStorage.setItem(OWNER_SESSION_KEY, 'true');
+                updateOwnerUI();
+                renderRecipes();
+                closeLoginModal();
+                showToast('Willkommen zurück! Besitzer-Modus aktiviert.');
+            } else {
+                document.getElementById('login-error-msg').classList.remove('hidden');
+            }
+        }
+
+        function logoutOwner() {
+            isOwnerLoggedIn = false;
+            sessionStorage.removeItem(OWNER_SESSION_KEY);
+            updateOwnerUI();
+            renderRecipes();
+            showToast('Du wurdest vom Besitzer-Modus abgemeldet.');
+        }
+
+        // =========================================================================
+        // 2. REZEPTE & REAKTIONEN LADEN / SPEICHERN
+        // =========================================================================
         function loadRecipes() {
             let customRecipes = [];
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    customRecipes = JSON.parse(saved);
-                }
+                const saved = localStorage.getItem(CUSTOM_RECIPES_KEY);
+                if (saved) customRecipes = JSON.parse(saved);
             } catch (e) {
-                console.warn('LocalStorage konnte nicht gelesen werden:', e);
+                console.warn('LocalStorage Fehler:', e);
             }
-            recipes = [...customRecipes, ...DEFAULT_RECIPES];
+            recipes = [...customRecipes, ...defaultRecipes];
         }
 
-        function saveCustomRecipeToStorage(newRecipe) {
+        function saveCustomRecipes(customList) {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                const customRecipes = saved ? JSON.parse(saved) : [];
-                customRecipes.unshift(newRecipe);
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(customRecipes));
+                localStorage.setItem(CUSTOM_RECIPES_KEY, JSON.stringify(customList));
             } catch (e) {
-                console.warn('Speichern im LocalStorage fehlgeschlagen:', e);
+                showToast('Hinweis: Speicherplatz im Browser voll – bitte Bildgröße reduzieren.');
             }
         }
 
-        // 4. Event-Listener einrichten
+        function deleteCustomRecipe(event, recipeId) {
+            event.stopPropagation();
+            if (!isOwnerLoggedIn) return;
+
+            try {
+                const saved = localStorage.getItem(CUSTOM_RECIPES_KEY);
+                const customList = saved ? JSON.parse(saved) : [];
+                const updated = customList.filter(r => r.id !== recipeId);
+                saveCustomRecipes(updated);
+                recipes = [...updated, ...defaultRecipes];
+                renderRecipes();
+                showToast('Das Rezept wurde gelöscht.');
+            } catch (e) {
+                console.warn(e);
+            }
+        }
+
+        function loadReactions() {
+            try {
+                const savedCounts = localStorage.getItem(REACTIONS_COUNTS_KEY);
+                const savedVotes = localStorage.getItem(USER_VOTES_KEY);
+                reactionCounts = savedCounts ? JSON.parse(savedCounts) : {};
+                userVotes = savedVotes ? JSON.parse(savedVotes) : {};
+            } catch (e) {
+                reactionCounts = {};
+                userVotes = {};
+            }
+
+            // Startwerte für Standardrezepte, damit der Blog lebendig wirkt
+            const initialSeeds = {
+                'haussemmeln': { heart: 14, yummy: 9, thumbs: 11 },
+                'apfel-zimt-kuchen': { heart: 22, yummy: 15, thumbs: 18 },
+                'braune-butter-cookies': { heart: 19, yummy: 24, thumbs: 12 },
+                'rosmarin-focaccia': { heart: 11, yummy: 8, thumbs: 14 }
+            };
+
+            recipes.forEach(r => {
+                if (!reactionCounts[r.id]) {
+                    reactionCounts[r.id] = initialSeeds[r.id] || { heart: 0, yummy: 0, thumbs: 0 };
+                }
+                if (!userVotes[r.id]) {
+                    userVotes[r.id] = { heart: false, yummy: false, thumbs: false };
+                }
+            });
+        }
+
+        function toggleReaction(event, recipeId, type) {
+            if (event) event.stopPropagation();
+
+            if (!reactionCounts[recipeId]) {
+                reactionCounts[recipeId] = { heart: 0, yummy: 0, thumbs: 0 };
+            }
+            if (!userVotes[recipeId]) {
+                userVotes[recipeId] = { heart: false, yummy: false, thumbs: false };
+            }
+
+            const alreadyVoted = userVotes[recipeId][type];
+            if (alreadyVoted) {
+                userVotes[recipeId][type] = false;
+                reactionCounts[recipeId][type] = Math.max(0, reactionCounts[recipeId][type] - 1);
+            } else {
+                userVotes[recipeId][type] = true;
+                reactionCounts[recipeId][type] += 1;
+            }
+
+            try {
+                localStorage.setItem(REACTIONS_COUNTS_KEY, JSON.stringify(reactionCounts));
+                localStorage.setItem(USER_VOTES_KEY, JSON.stringify(userVotes));
+            } catch (e) {}
+
+            renderRecipes();
+            if (currentModalRecipe && currentModalRecipe.id === recipeId) {
+                renderModalReactions(recipeId);
+            }
+        }
+
+        function buildReactionButtonsHTML(recipeId, isLarge = false) {
+            const counts = reactionCounts[recipeId] || { heart: 0, yummy: 0, thumbs: 0 };
+            const votes = userVotes[recipeId] || { heart: false, yummy: false, thumbs: false };
+
+            const items = [
+                { key: 'heart', emoji: '❤️', label: 'Gefällt mir' },
+                { key: 'yummy', emoji: '😋', label: 'Lecker' },
+                { key: 'thumbs', emoji: '👍', label: 'Daumen hoch' }
+            ];
+
+            return items.map(item => {
+                const active = votes[item.key];
+                const sizeClasses = isLarge ? 'px-3.5 py-2 text-sm' : 'px-2.5 py-1 text-xs';
+                const stateClasses = active
+                    ? 'bg-terracotta/15 border-terracotta text-chocolate font-bold'
+                    : 'bg-cream hover:bg-linen border-sand text-cocoa font-medium';
+
+                return `
+                    <button 
+                        type="button"
+                        onclick="toggleReaction(event, '${recipeId}', '${item.key}')" 
+                        title="${item.label}"
+                        class="inline-flex items-center gap-1.5 rounded-full border transition-all cursor-pointer select-none ${sizeClasses} ${stateClasses}"
+                    >
+                        <span>${item.emoji}</span>
+                        <span>${counts[item.key]}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 3. EVENT-LISTENER
+        // =========================================================================
         function setupEventListeners() {
-            // Mobile Menü Toggle
+            // Mobile Menü
             const mobileBtn = document.getElementById('mobile-menu-btn');
             const mobileMenu = document.getElementById('mobile-menu');
-            mobileBtn.addEventListener('click', () => {
-                mobileMenu.classList.toggle('hidden');
-            });
-
-            // Mobile Menü schließen beim Klick auf Link
+            mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
             mobileMenu.querySelectorAll('a').forEach(link => {
                 link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
             });
@@ -961,21 +1054,21 @@
             document.querySelectorAll('.category-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.category-btn').forEach(b => {
-                        b.classList.remove('active', 'bg-chocolate', 'text-cream', 'shadow-xs');
+                        b.classList.remove('active', 'bg-chocolate', 'text-cream', 'shadow-2xs');
                         b.classList.add('bg-linen', 'text-cocoa');
                     });
-                    btn.classList.add('active', 'bg-chocolate', 'text-cream', 'shadow-xs');
+                    btn.classList.add('active', 'bg-chocolate', 'text-cream', 'shadow-2xs');
                     btn.classList.remove('bg-linen', 'text-cocoa');
-                    
+
                     activeCategory = btn.dataset.category;
                     renderRecipes();
                 });
             });
 
-            // Suchfeld
+            // Zutatensuche
             const searchInput = document.getElementById('search-input');
             const clearSearchBtn = document.getElementById('clear-search');
-            
+
             searchInput.addEventListener('input', (e) => {
                 searchQuery = e.target.value.trim().toLowerCase();
                 clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
@@ -989,56 +1082,83 @@
                 renderRecipes();
             });
 
-            // Neues Rezept Formular absenden
+            // Foto-Upload Vorschau & Skalierung
+            document.getElementById('new-photo-input').addEventListener('change', handlePhotoUpload);
+
+            // Formulare
             document.getElementById('new-recipe-form').addEventListener('submit', handleNewRecipeSubmit);
+            document.getElementById('owner-login-form').addEventListener('submit', handleOwnerLogin);
 
-            // Newsletter Formular
-            document.getElementById('newsletter-form').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const emailInput = document.getElementById('newsletter-email');
-                if (emailInput.value.trim()) {
-                    showToast(`Danke! Wir haben "${emailInput.value.trim()}" für unsere Sonntagspost eingetragen.`);
-                    emailInput.value = '';
-                }
-            });
-
-            // Modals mit ESC schließen oder Klick auf Hintergrund
+            // Modals schließen mit ESC oder Klick auf Hintergrund
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     closeRecipeModal();
                     closeAddRecipeModal();
+                    closeLoginModal();
+                    closeExportModal();
                 }
             });
 
-            document.getElementById('recipe-modal').addEventListener('click', (e) => {
-                if (e.target.id === 'recipe-modal') closeRecipeModal();
-            });
-
-            document.getElementById('add-recipe-modal').addEventListener('click', (e) => {
-                if (e.target.id === 'add-recipe-modal') closeAddRecipeModal();
+            ['recipe-modal', 'add-recipe-modal', 'login-modal', 'export-modal'].forEach(id => {
+                document.getElementById(id).addEventListener('click', (e) => {
+                    if (e.target.id === id) {
+                        closeRecipeModal();
+                        closeAddRecipeModal();
+                        closeLoginModal();
+                        closeExportModal();
+                    }
+                });
             });
         }
 
-        // 5. Rezepte filtern & im Grid rendern
+        // =========================================================================
+        // 4. REZEPTE RENDERN (inkl. reiner Zutatensuche & Foto/Cover)
+        // =========================================================================
+        function buildCoverHTML(recipe) {
+            if (recipe.image) {
+                return `
+                    <img 
+                        src="${recipe.image}" 
+                        alt="${escapeHTML(recipe.title)}" 
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    >
+                `;
+            }
+
+            const theme = COVER_THEMES[recipe.category] || COVER_THEMES['Kuchen & Torten'];
+            return `
+                <div class="w-full h-full bg-gradient-to-br ${theme.gradient} p-6 flex flex-col justify-end text-cream">
+                    <span class="font-serif italic text-xs text-cream/85 mb-1">${theme.subtitle}</span>
+                    <p class="font-serif text-xl font-bold leading-snug text-white line-clamp-2">${escapeHTML(recipe.title)}</p>
+                </div>
+            `;
+        }
+
         function renderRecipes() {
             const grid = document.getElementById('recipes-grid');
             const emptyState = document.getElementById('empty-state');
             const countLabel = document.getElementById('recipe-count-label');
 
-            const filtered = recipes.filter(recipe => {
+            const filtered = recipes.map(recipe => {
                 const matchesCategory = activeCategory === 'Alle' || recipe.category === activeCategory;
-                if (!matchesCategory) return false;
+                if (!matchesCategory) return null;
 
-                if (!searchQuery) return true;
+                // Suche bezieht sich AUSSCHLIESSLICH auf die beinhalteten Zutaten
+                if (!searchQuery) {
+                    return { recipe, matchedIngredients: [] };
+                }
 
-                const inTitle = recipe.title.toLowerCase().includes(searchQuery);
-                const inDesc = recipe.description.toLowerCase().includes(searchQuery);
-                const inIngredients = recipe.ingredients.some(ing => ing.name.toLowerCase().includes(searchQuery));
-                return inTitle || inDesc || inIngredients;
-            });
+                const matchedIngredients = recipe.ingredients
+                    .filter(ing => ing.name.toLowerCase().includes(searchQuery))
+                    .map(ing => ing.name);
 
-            countLabel.textContent = filtered.length === 1 
-                ? 'Zeige 1 Rezept' 
+                if (matchedIngredients.length === 0) return null;
+
+                return { recipe, matchedIngredients };
+            }).filter(Boolean);
+
+            countLabel.textContent = filtered.length === 1
+                ? 'Zeige 1 Rezept'
                 : `Zeige ${filtered.length} Rezepte`;
 
             if (filtered.length === 0) {
@@ -1048,41 +1168,59 @@
             }
 
             emptyState.classList.add('hidden');
-            grid.innerHTML = filtered.map(recipe => {
-                const svgArtwork = ILLUSTRATIONS[recipe.illustrationKey] || ILLUSTRATIONS.apfelkuchen;
+            grid.innerHTML = filtered.map(({ recipe, matchedIngredients }) => {
+                const matchedBadge = matchedIngredients.length > 0
+                    ? `<div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sage/20 text-chocolate text-xs font-medium">
+                        <span>✓ Enthält:</span>
+                        <span class="font-semibold">${escapeHTML(matchedIngredients.join(', '))}</span>
+                       </div>`
+                    : '';
+
+                const deleteBtn = (isOwnerLoggedIn && recipe.isCustom)
+                    ? `<button onclick="deleteCustomRecipe(event, '${recipe.id}')" class="absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-chocolate/85 hover:bg-terracottaDark text-white text-xs font-semibold shadow-xs cursor-pointer">
+                        Löschen
+                       </button>`
+                    : '';
+
                 return `
                     <article onclick="openRecipeModal('${recipe.id}')" class="recipe-card group cursor-pointer bg-white rounded-3xl border border-sand overflow-hidden flex flex-col justify-between">
                         <div>
-                            <!-- Karten-Bild / SVG -->
-                            <div class="relative aspect-[16/11] bg-linen p-4 flex items-center justify-center overflow-hidden border-b border-sand/60">
-                                <div class="w-40 h-40 group-hover:scale-105 transition-transform duration-300">
-                                    ${svgArtwork}
-                                </div>
+                            <!-- Rezeptbild oder typografisches Cover -->
+                            <div class="relative aspect-[16/10] bg-linen overflow-hidden border-b border-sand/60">
+                                ${buildCoverHTML(recipe)}
                                 <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-cream/95 text-chocolate text-xs font-bold shadow-2xs border border-sand">
                                     ${escapeHTML(recipe.category)}
                                 </span>
-                                ${recipe.isCustom ? `<span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-sage text-white text-xs font-bold shadow-2xs">Neu</span>` : ''}
+                                ${deleteBtn}
                             </div>
 
-                            <!-- Karten-Text -->
+                            <!-- Karten-Inhalt -->
                             <div class="p-6 pb-4">
-                                <h3 class="font-serif text-xl font-bold text-chocolate group-hover:text-terracotta transition-colors leading-snug">
+                                <div class="flex items-center gap-3 text-xs font-semibold text-cocoa/80 mb-2">
+                                    <span>⏱️ ${escapeHTML(recipe.time)}</span>
+                                    <span>•</span>
+                                    <span>🧑‍🍳 ${escapeHTML(recipe.difficulty)}</span>
+                                    <span>•</span>
+                                    <span>${recipe.yieldAmount} ${escapeHTML(recipe.yieldUnit)}</span>
+                                </div>
+                                <h3 class="font-serif text-xl sm:text-2xl font-bold text-chocolate group-hover:text-terracotta transition-colors leading-snug">
                                     ${escapeHTML(recipe.title)}
                                 </h3>
                                 <p class="text-cocoa text-sm mt-2 line-clamp-2 leading-relaxed">
                                     ${escapeHTML(recipe.description)}
                                 </p>
+                                ${matchedBadge}
                             </div>
                         </div>
 
-                        <!-- Karten-Footer -->
-                        <div class="px-6 py-4 bg-cream/60 border-t border-sand/60 flex items-center justify-between text-xs font-semibold text-cocoa">
-                            <div class="flex items-center gap-3">
-                                <span>⏱️ ${escapeHTML(recipe.time)}</span>
-                                <span>•</span>
-                                <span>🧑‍🍳 ${escapeHTML(recipe.difficulty)}</span>
+                        <!-- Karten-Footer mit Emoticon-Reaktionen -->
+                        <div class="px-6 py-4 bg-cream/60 border-t border-sand/60 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-1.5">
+                                ${buildReactionButtonsHTML(recipe.id, false)}
                             </div>
-                            <span class="text-terracotta group-hover:translate-x-1 transition-transform">Zum Rezept →</span>
+                            <span class="text-xs font-bold text-terracotta group-hover:translate-x-1 transition-transform">
+                                Zum Rezept →
+                            </span>
                         </div>
                     </article>
                 `;
@@ -1094,7 +1232,7 @@
             searchQuery = '';
             document.getElementById('search-input').value = '';
             document.getElementById('clear-search').classList.add('hidden');
-            
+
             document.querySelectorAll('.category-btn').forEach(b => {
                 const isAll = b.dataset.category === 'Alle';
                 b.classList.toggle('active', isAll);
@@ -1106,7 +1244,9 @@
             renderRecipes();
         }
 
-        // 6. Rezept-Detail-Modal & Mengenrechner
+        // =========================================================================
+        // 5. REZEPT-DETAIL-MODAL & RECHNER
+        // =========================================================================
         function openRecipeModal(recipeId) {
             const recipe = recipes.find(r => r.id === recipeId);
             if (!recipe) return;
@@ -1114,7 +1254,6 @@
             currentModalRecipe = recipe;
             currentMultiplier = 1;
 
-            // Header & Metadaten füllen
             document.getElementById('modal-category-badge').textContent = recipe.category;
             document.getElementById('modal-custom-badge').classList.toggle('hidden', !recipe.isCustom);
             document.getElementById('modal-title').textContent = recipe.title;
@@ -1122,22 +1261,37 @@
             document.getElementById('modal-time').textContent = `⏱️ ${recipe.time}`;
             document.getElementById('modal-difficulty').textContent = `🧑‍🍳 ${recipe.difficulty}`;
             document.getElementById('modal-base-yield').textContent = `🍽️ ${recipe.yieldAmount} ${recipe.yieldUnit}`;
-            document.getElementById('modal-illustration').innerHTML = ILLUSTRATIONS[recipe.illustrationKey] || ILLUSTRATIONS.apfelkuchen;
 
-            // Multiplikator-Buttons zurücksetzen
+            // Foto oder typografisches Cover im Modal
+            const coverContainer = document.getElementById('modal-cover-container');
+            if (recipe.image) {
+                coverContainer.innerHTML = `<img src="${recipe.image}" alt="${escapeHTML(recipe.title)}" class="w-full h-full object-cover">`;
+            } else {
+                const theme = COVER_THEMES[recipe.category] || COVER_THEMES['Kuchen & Torten'];
+                coverContainer.innerHTML = `
+                    <div class="w-full h-full bg-gradient-to-br ${theme.gradient} p-6 flex flex-col justify-end text-cream">
+                        <span class="font-serif italic text-xs text-cream/85 mb-1">${theme.subtitle}</span>
+                        <p class="font-serif text-lg font-bold leading-snug text-white">${escapeHTML(recipe.title)}</p>
+                    </div>
+                `;
+            }
+
+            renderModalReactions(recipe.id);
             updateMultiplierUI();
             renderModalIngredients();
             renderModalSteps();
 
-            // Timer initialisieren
             stopTimer();
             initialTimerSeconds = (recipe.bakeMinutes || 30) * 60;
             timerSeconds = initialTimerSeconds;
             updateTimerDisplay();
 
-            // Modal anzeigen
             document.getElementById('recipe-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
+        }
+
+        function renderModalReactions(recipeId) {
+            document.getElementById('modal-reactions').innerHTML = buildReactionButtonsHTML(recipeId, true);
         }
 
         function closeRecipeModal() {
@@ -1164,7 +1318,6 @@
         function formatAmount(num) {
             if (!num || isNaN(num)) return '';
             const val = num * currentMultiplier;
-            // Saubere Rundung für halbe/viertel Werte
             const rounded = Math.round(val * 100) / 100;
             return rounded.toString().replace('.', ',');
         }
@@ -1172,7 +1325,8 @@
         function renderModalIngredients() {
             if (!currentModalRecipe) return;
             const scaledYield = Math.round(currentModalRecipe.yieldAmount * currentMultiplier * 10) / 10;
-            document.getElementById('modal-yield-dynamic').textContent = `Ergibt: ${scaledYield.toString().replace('.', ',')} ${currentModalRecipe.yieldUnit}`;
+            document.getElementById('modal-yield-dynamic').textContent =
+                `Ergibt: ${scaledYield.toString().replace('.', ',')} ${currentModalRecipe.yieldUnit}`;
 
             const list = document.getElementById('modal-ingredients');
             list.innerHTML = currentModalRecipe.ingredients.map(ing => {
@@ -1222,11 +1376,13 @@
             }
         }
 
-        // 7. Integrierter Back-Timer (inkl. sanftem WebAudio-Signalton)
+        // =========================================================================
+        // 6. INTEGRIERTER BACK-TIMER
+        // =========================================================================
         function updateTimerDisplay() {
             const mins = Math.floor(timerSeconds / 60);
             const secs = timerSeconds % 60;
-            document.getElementById('timer-display').textContent = 
+            document.getElementById('timer-display').textContent =
                 `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         }
 
@@ -1237,11 +1393,8 @@
         }
 
         function toggleTimer() {
-            if (isTimerRunning) {
-                stopTimer();
-            } else {
-                startTimer();
-            }
+            if (isTimerRunning) stopTimer();
+            else startTimer();
         }
 
         function startTimer() {
@@ -1296,13 +1449,19 @@
                     osc.start(now + i * 0.18);
                     osc.stop(now + i * 0.18 + 0.85);
                 });
-            } catch (e) {
-                // Fallback falls AudioContext blockiert ist
-            }
+            } catch (e) {}
         }
 
-        // 8. Neues Rezept Modal & Formular-Verarbeitung
+        // =========================================================================
+        // 7. NEUES REZEPT & FOTO-UPLOAD (NUR FÜR BESITZER)
+        // =========================================================================
         function openAddRecipeModal() {
+            if (!isOwnerLoggedIn) {
+                openLoginModal();
+                return;
+            }
+            uploadedPhotoDataUrl = '';
+            document.getElementById('photo-preview-box').innerHTML = 'Kein Foto';
             document.getElementById('add-recipe-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
         }
@@ -1312,8 +1471,42 @@
             document.body.style.overflow = '';
         }
 
+        function handlePhotoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                const img = new Image();
+                img.onload = function () {
+                    // Skalierung auf max. 800px Breite für schnelles Laden & kleine Dateigröße
+                    const maxWidth = 800;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    uploadedPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+                    document.getElementById('photo-preview-box').innerHTML =
+                        `<img src="${uploadedPhotoDataUrl}" alt="Vorschau" class="w-full h-full object-cover">`;
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
         function handleNewRecipeSubmit(e) {
             e.preventDefault();
+            if (!isOwnerLoggedIn) return;
 
             const title = document.getElementById('new-title').value.trim();
             const category = document.getElementById('new-category').value;
@@ -1324,7 +1517,6 @@
             const yieldUnit = document.getElementById('new-yield-unit').value.trim();
             const description = document.getElementById('new-description').value.trim();
 
-            // Zutaten parsen
             const rawIngredients = document.getElementById('new-ingredients').value.trim().split('\n');
             const ingredients = rawIngredients
                 .map(line => line.trim())
@@ -1341,23 +1533,14 @@
                     return { amount: 1, unit: '', name: line };
                 });
 
-            // Schritte parsen
             const steps = document.getElementById('new-steps').value
                 .trim()
                 .split('\n')
                 .map(s => s.trim())
                 .filter(Boolean);
 
-            // Passende Illustration je nach Kategorie wählen
-            const catIllustrationMap = {
-                'Kuchen & Torten': 'apfelkuchen',
-                'Kleingebäck & Kekse': 'cookies',
-                'Brot & Brötchen': 'sauerteigbrot',
-                'Herzhaftes': 'quiche'
-            };
-
             const newRecipe = {
-                id: 'custom-' + Date.now(),
+                id: 'rezept-' + Date.now(),
                 title,
                 category,
                 time,
@@ -1365,23 +1548,54 @@
                 difficulty,
                 yieldAmount,
                 yieldUnit,
-                illustrationKey: catIllustrationMap[category] || 'apfelkuchen',
+                image: uploadedPhotoDataUrl || '',
                 description,
                 ingredients,
                 steps,
                 isCustom: true
             };
 
-            saveCustomRecipeToStorage(newRecipe);
+            const saved = localStorage.getItem(CUSTOM_RECIPES_KEY);
+            const customList = saved ? JSON.parse(saved) : [];
+            customList.unshift(newRecipe);
+            saveCustomRecipes(customList);
+
             recipes.unshift(newRecipe);
-            
+            reactionCounts[newRecipe.id] = { heart: 0, yummy: 0, thumbs: 0 };
+            userVotes[newRecipe.id] = { heart: false, yummy: false, thumbs: false };
+
             e.target.reset();
+            uploadedPhotoDataUrl = '';
             closeAddRecipeModal();
             resetFilters();
-            showToast(`Dein Rezept „${title}“ wurde gespeichert!`);
+            showToast(`Dein Rezept „${title}“ wurde veröffentlicht!`);
         }
 
-        // 9. Hilfsfunktionen (Toast & HTML-Escaping)
+        // =========================================================================
+        // 8. EXPORT-MODAL FÜR GITHUB PAGES
+        // =========================================================================
+        function openExportModal() {
+            if (!isOwnerLoggedIn) return;
+            const cleanRecipes = recipes.map(({ isCustom, ...rest }) => rest);
+            const exportText = `const defaultRecipes = ${JSON.stringify(cleanRecipes, null, 4)};`;
+            document.getElementById('export-code-area').value = exportText;
+            document.getElementById('export-modal').classList.remove('hidden');
+        }
+
+        function closeExportModal() {
+            document.getElementById('export-modal').classList.add('hidden');
+        }
+
+        function copyExportCode() {
+            const textarea = document.getElementById('export-code-area');
+            textarea.select();
+            document.execCommand('copy');
+            showToast('Code kopiert! Du kannst ihn jetzt in deine index.html auf GitHub einfügen.');
+        }
+
+        // =========================================================================
+        // 9. HILFSFUNKTIONEN
+        // =========================================================================
         function showToast(message) {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
