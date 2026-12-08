@@ -1,15 +1,5 @@
 <!DOCTYPE html>
 <html lang="de">
-<script>
-  function openLoginModal() {
-    const errEl = document.getElementById('loginError');
-    if (errEl) errEl.classList.add('hidden');
-    const form = document.querySelector('#loginModal form');
-    if (form) form.reset();
-    const modal = document.getElementById('loginModal');
-    if (modal) modal.classList.remove('hidden');
-  }
-</script>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -41,6 +31,23 @@
       backdrop-filter: blur(4px);
     }
   </style>
+  <script>
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+    function openLoginModal() {
+      const errEl = document.getElementById('loginError');
+      if (errEl) errEl.classList.add('hidden');
+      const form = document.querySelector('#loginModal form');
+      if (form) form.reset();
+      openModal('loginModal');
+    }
+  </script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -84,7 +91,7 @@
   <!-- Main Content -->
   <main id="top" class="flex-1">
 
-    <!-- Rezept des Monats (wird ausgeblendet, wenn noch kein Rezept vorhanden ist) -->
+    <!-- Rezept des Monats -->
     <section id="featuredSection" class="hidden max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-6">
       <div class="bg-[#F4EDE2] rounded-3xl overflow-hidden border border-[#E6DCD0] shadow-sm grid md:grid-cols-12">
         <div class="md:col-span-6 relative min-h-[260px] bg-[#E8DDD0]">
@@ -182,12 +189,12 @@
 
   </main>
 
-  <!-- Footer inkl. Impressum & Admin-Login -->
+  <!-- Footer inkl. Kurzinfo, Impressum & Admin-Login -->
   <footer id="impressum" class="bg-[#2E231D] text-[#E6DCD0] py-12">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 gap-8 items-start">
       <div>
         <h3 class="font-serif-display text-2xl font-bold text-white mb-2">Backlust & Ofenglück</h3>
-        <p class="text-sm text-[#B8A99E] max-w-md">
+        <p id="footerShortInfoText" class="text-sm text-[#B8A99E] max-w-md whitespace-pre-line">
           Mit Liebe gebacken, festgehalten und geteilt. Alle Rezepte stammen aus meiner eigenen Küche.
         </p>
         <div class="mt-6">
@@ -361,7 +368,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: Admin-Zentrale (Kategorien, Rezept des Monats, Back-Tipps, Über mich, Impressum) -->
+  <!-- MODAL 4: Admin-Zentrale -->
   <div id="adminDashboardModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-[#FBF8F3] rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-[#E6DCD0]">
       <div class="flex justify-between items-center mb-6">
@@ -408,7 +415,14 @@
           <textarea id="editAboutText" rows="4" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm"></textarea>
         </div>
 
-        <!-- 5. Impressum bearbeiten -->
+        <!-- 5. Kurzinfo (Footer) bearbeiten -->
+        <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
+          <h3 class="font-serif-display text-2xl font-bold mb-2">Kurzinfo</h3>
+          <p class="text-xs text-[#6B574C] mb-3">Erscheint im unteren Bereich unter „Backlust & Ofenglück“.</p>
+          <textarea id="editFooterShortInfo" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm"></textarea>
+        </div>
+
+        <!-- 6. Impressum bearbeiten -->
         <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
           <h3 class="font-serif-display text-2xl font-bold mb-3">Impressum bearbeiten</h3>
           <textarea id="editImprintText" rows="5" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm"></textarea>
@@ -430,7 +444,7 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // =========================================================================
-    // ZUSTAND (STATE)
+    // ZUSTAND (STATE) – REIN IM ARBEITSSPEICHER (OHNE COOKIES / STORAGE)
     // =========================================================================
     let isAdmin = false;
     let categories = [];
@@ -441,11 +455,16 @@
       about_text: '',
       tips_title: 'Kleine Helfer & Back-Tipps',
       tips: [],
+      footer_short_info: 'Mit Liebe gebacken, festgehalten und geteilt. Alle Rezepte stammen aus meiner eigenen Küche.',
       imprint_text: ''
     };
     let activeCategoryId = 'all';
     let currentDetailRecipe = null;
     let currentServings = 1;
+
+    // Speichert pro Seitenaufruf (Tab-Session) ohne Cookies, welche Emoticons gesetzt wurden:
+    // Format: Set mit Schlüsseln "<recipeId>:<reactionCol>"
+    const sessionReactions = new Set();
 
     // =========================================================================
     // INITIALISIERUNG & AUTH
@@ -537,6 +556,8 @@
     function renderSiteContent() {
       document.getElementById('aboutSectionTitle').textContent = siteSettings.about_title || 'Über mich & meine Backstube';
       document.getElementById('aboutSectionText').textContent = siteSettings.about_text || '';
+      document.getElementById('footerShortInfoText').textContent =
+        siteSettings.footer_short_info ?? 'Mit Liebe gebacken, festgehalten und geteilt. Alle Rezepte stammen aus meiner eigenen Küche.';
       document.getElementById('imprintSectionText').textContent = siteSettings.imprint_text || '';
       document.getElementById('tipsSectionTitle').textContent = siteSettings.tips_title || 'Kleine Helfer & Back-Tipps';
 
@@ -630,7 +651,6 @@
         if (!matchesCat) return false;
 
         if (!searchTerm) return true;
-        // Suche bezieht sich ausschließlich auf die enthaltenen Zutaten
         const ingredients = Array.isArray(rec.ingredients) ? rec.ingredients : [];
         return ingredients.some(ing => String(ing).toLowerCase().includes(searchTerm));
       });
@@ -686,7 +706,7 @@
     }
 
     // =========================================================================
-    // EMOTICON-REAKTIONEN (GLOBAL & DAUERHAFT)
+    // EMOTICON-REAKTIONEN (1x PRO SESSION, RECHTSKLICK ZUM ZURÜCKZIEHEN)
     // =========================================================================
     function renderReactionButtons(rec) {
       const types = [
@@ -694,30 +714,69 @@
         { col: 'yum', emoji: '😋' },
         { col: 'thumbs', emoji: '👍' }
       ];
-      return types.map(t => `
-        <button
-          onclick="reactToRecipe(event, '${rec.id}', '${t.col}')"
-          class="px-2.5 py-1 rounded-full bg-[#FBF8F3] hover:bg-[#F4EDE2] border border-[#E6DCD0] text-xs flex items-center gap-1 transition active:scale-95"
-        >
-          <span>${t.emoji}</span>
-          <span class="font-semibold text-[#2E231D]">${rec[t.col] || 0}</span>
-        </button>
-      `).join('');
+      return types.map(t => {
+        const isActive = sessionReactions.has(`${rec.id}:${t.col}`);
+        const activeClasses = isActive
+          ? 'bg-[#F4EDE2] border-[#C86D51] ring-1 ring-[#C86D51]/40'
+          : 'bg-[#FBF8F3] hover:bg-[#F4EDE2] border-[#E6DCD0]';
+        const titleHint = isActive
+          ? 'Rechtsklick zum Zurückziehen'
+          : 'Linksklick zum Bewerten';
+
+        return `
+          <button
+            onclick="addReaction(event, '${rec.id}', '${t.col}')"
+            oncontextmenu="removeReaction(event, '${rec.id}', '${t.col}')"
+            title="${titleHint}"
+            class="px-2.5 py-1 rounded-full border text-xs flex items-center gap-1 transition active:scale-95 ${activeClasses}"
+          >
+            <span>${t.emoji}</span>
+            <span class="font-semibold text-[#2E231D]">${rec[t.col] || 0}</span>
+          </button>
+        `;
+      }).join('');
     }
 
-    async function reactToRecipe(e, recipeId, col) {
-      e.stopPropagation();
-      const rec = recipes.find(r => r.id === recipeId);
-      if (!rec) return;
-
-      rec[col] = (rec[col] || 0) + 1;
+    function refreshAllReactionViews(recipeId, rec) {
       renderFeaturedRecipe();
       renderRecipes();
       if (currentDetailRecipe && currentDetailRecipe.id === recipeId) {
         document.getElementById('detailReactions').innerHTML = renderReactionButtons(rec);
       }
+    }
 
-      await sb.rpc('increment_reaction', { recipe_row_id: recipeId, reaction_col: col });
+    async function addReaction(e, recipeId, col) {
+      e.stopPropagation();
+      const key = `${recipeId}:${col}`;
+      // In dieser Session bereits vergeben -> ignorieren
+      if (sessionReactions.has(key)) return;
+
+      const rec = recipes.find(r => r.id === recipeId);
+      if (!rec) return;
+
+      sessionReactions.add(key);
+      rec[col] = (rec[col] || 0) + 1;
+      refreshAllReactionViews(recipeId, rec);
+
+      await sb.rpc('update_reaction', { recipe_row_id: recipeId, reaction_col: col, delta: 1 });
+    }
+
+    async function removeReaction(e, recipeId, col) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const key = `${recipeId}:${col}`;
+      // Darf nur zurückgezogen werden, wenn der Nutzer es in dieser Session selbst gesetzt hat
+      if (!sessionReactions.has(key)) return;
+
+      const rec = recipes.find(r => r.id === recipeId);
+      if (!rec) return;
+
+      sessionReactions.delete(key);
+      rec[col] = Math.max(0, (rec[col] || 0) - 1);
+      refreshAllReactionViews(recipeId, rec);
+
+      await sb.rpc('update_reaction', { recipe_row_id: recipeId, reaction_col: col, delta: -1 });
     }
 
     // =========================================================================
@@ -902,25 +961,24 @@
     }
 
     // =========================================================================
-    // ADMIN-ZENTRALE: KATEGORIEN, REZEPT DES MONATS, BACK-TIPPS, ÜBER MICH, IMPRESSUM
+    // ADMIN-ZENTRALE
     // =========================================================================
     function openAdminDashboard() {
       renderAdminCategories();
 
-      // Dropdown für Rezept des Monats
       const select = document.getElementById('featuredRecipeSelect');
       select.innerHTML = `<option value="">Automatisch (neuestes Rezept)</option>` +
         recipes.map(r => `<option value="${r.id}" ${siteSettings.featured_recipe_id === r.id ? 'selected' : ''}>${escapeHtml(r.title)}</option>`).join('');
 
-      // Back-Tipps Editor
       document.getElementById('editTipsTitle').value = siteSettings.tips_title || 'Kleine Helfer & Back-Tipps';
       const tipsList = document.getElementById('adminTipsList');
       tipsList.innerHTML = '';
       (Array.isArray(siteSettings.tips) ? siteSettings.tips : []).forEach(tip => addTipEditorRow(tip.title, tip.text));
 
-      // Über mich & Impressum
       document.getElementById('editAboutTitle').value = siteSettings.about_title || '';
       document.getElementById('editAboutText').value = siteSettings.about_text || '';
+      document.getElementById('editFooterShortInfo').value =
+        siteSettings.footer_short_info ?? 'Mit Liebe gebacken, festgehalten und geteilt. Alle Rezepte stammen aus meiner eigenen Küche.';
       document.getElementById('editImprintText').value = siteSettings.imprint_text || '';
 
       openModal('adminDashboardModal');
@@ -952,14 +1010,12 @@
     async function deleteCategory(catId) {
       if (!confirm('Kategorie löschen? Sie wird automatisch aus allen bestehenden Rezepten entfernt.')) return;
 
-      // 1. Aus allen betroffenen Rezepten entfernen, damit keine verwaisten IDs bleiben
       const affectedRecipes = recipes.filter(r => Array.isArray(r.category_ids) && r.category_ids.includes(catId));
       for (const rec of affectedRecipes) {
         const cleanedIds = rec.category_ids.filter(id => id !== catId);
         await sb.from('recipes').update({ category_ids: cleanedIds }).eq('id', rec.id);
       }
 
-      // 2. Kategorie selbst löschen
       await sb.from('categories').delete().eq('id', catId);
 
       if (activeCategoryId === catId) activeCategoryId = 'all';
@@ -1000,6 +1056,7 @@
         tips: tipRows,
         about_title: document.getElementById('editAboutTitle').value.trim(),
         about_text: document.getElementById('editAboutText').value.trim(),
+        footer_short_info: document.getElementById('editFooterShortInfo').value.trim(),
         imprint_text: document.getElementById('editImprintText').value.trim(),
         updated_at: new Date().toISOString()
       };
@@ -1021,14 +1078,6 @@
     // =========================================================================
     // HILFSFUNKTIONEN
     // =========================================================================
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, '&amp;')
