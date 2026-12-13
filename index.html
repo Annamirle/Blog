@@ -158,6 +158,15 @@
       text-decoration: line-through;
     }
 
+    /* Versteckt native Scrollbar beim Tipps-Slider */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
     /* Sanfte Lade-Animation */
     @keyframes pulseWarm {
       0%, 100% { opacity: 0.55; }
@@ -241,7 +250,6 @@
 
       <!-- Rechte Aktionen (Admin Desktop + Mobile Menu Button) -->
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Admin Controls (nur sichtbar nach Login) -->
         <div id="adminHeaderControls" class="hidden items-center gap-2">
           <button onclick="openAdminDashboard()" class="hidden sm:inline-flex px-3.5 py-2 rounded-full theme-card theme-text-main text-xs font-semibold border editorial-border shadow-xs hover:opacity-90 transition">
             Admin-Zentrale
@@ -254,7 +262,6 @@
           </button>
         </div>
 
-        <!-- Mobile Burger Button -->
         <button
           type="button"
           id="mobileMenuBtn"
@@ -345,12 +352,12 @@
           <p id="recipesSectionSubtitle" class="text-sm theme-text-muted mt-2">Stöbere nach Kategorien oder filtere gezielt nach vorhandenen Zutaten.</p>
         </div>
 
-        <!-- Suche -->
+        <!-- Suche (fester Platzhalter) -->
         <div class="relative w-full md:w-80">
           <input
             type="text"
             id="ingredientSearch"
-            placeholder="Zutat oder Rezept suchen…"
+            placeholder="Zutat oder Rezept suchen..."
             oninput="handleSearchInput()"
             class="w-full pl-10 pr-9 py-2.5 rounded-full editorial-input text-sm theme-focus shadow-xs transition"
           />
@@ -406,33 +413,50 @@
       <div id="recipeGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"></div>
     </section>
 
-    <!-- Back-Tipps -->
+    <!-- Back-Tipps (ab > 2 Tipps automatisch als horizontaler Slider) -->
     <section id="backtipps" class="theme-tips border-y editorial-border py-16 sm:py-20">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-10">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
           <div>
             <span id="tipsEyebrow" class="text-[11px] uppercase tracking-[0.2em] theme-primary-text font-semibold block mb-1.5">Wissen &amp; Kniffe</span>
             <h2 id="tipsSectionTitle" class="font-serif-display text-3xl sm:text-[2.5rem] font-bold theme-text-main leading-tight">
               Kleine Helfer &amp; Back-Tipps
             </h2>
           </div>
-          <div class="hidden sm:flex items-center gap-2 text-xs theme-text-muted opacity-75">
-            <span class="w-8 h-px bg-current opacity-40"></span>
-            <span id="tipsNoteText">Für sicheres Gelingen</span>
+
+          <div class="flex items-center gap-4">
+            <div class="hidden sm:flex items-center gap-2 text-xs theme-text-muted opacity-75">
+              <span class="w-8 h-px bg-current opacity-40"></span>
+              <span id="tipsNoteText">Für sicheres Gelingen</span>
+            </div>
+
+            <!-- Slider-Pfeile (nur sichtbar wenn > 2 Tipps) -->
+            <div id="tipsSliderControls" class="hidden flex items-center gap-2">
+              <button type="button" onclick="scrollTipsSlider(-1)" aria-label="Vorheriger Tipp" class="w-10 h-10 rounded-full theme-card border editorial-border theme-text-main flex items-center justify-center shadow-xs hover:opacity-80 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+              </button>
+              <button type="button" onclick="scrollTipsSlider(1)" aria-label="Nächster Tipp" class="w-10 h-10 rounded-full theme-card border editorial-border theme-text-main flex items-center justify-center shadow-xs hover:opacity-80 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
+
         <div id="tipsContainer" class="grid md:grid-cols-2 gap-6"></div>
+        <div id="tipsSliderDots" class="hidden flex items-center justify-center gap-1.5 mt-5"></div>
       </div>
     </section>
 
     <!-- Über mich -->
     <section id="ueber-mich" class="max-w-5xl mx-auto px-4 sm:px-6 py-20">
       <div class="theme-card rounded-[2rem] border editorial-border editorial-shadow p-8 sm:p-12 relative overflow-hidden">
-        <!-- Zarter Hintergrundakzent -->
         <div class="absolute -top-16 -right-16 w-56 h-56 rounded-full opacity-[0.06] theme-primary-bg pointer-events-none"></div>
 
         <div class="grid md:grid-cols-12 gap-8 md:gap-10 items-center relative">
-          <!-- Linkes Editorial-Emblem oder eigenes Foto (Arch-Form) -->
           <div class="md:col-span-4 flex justify-center">
             <div class="w-48 sm:w-56 aspect-[4/5] rounded-t-full rounded-b-2xl theme-featured border editorial-border flex flex-col items-center justify-center text-center relative overflow-hidden">
               <img id="aboutSectionImage" src="" alt="Über mich" class="w-full h-full object-cover hidden" />
@@ -448,7 +472,6 @@
             </div>
           </div>
 
-          <!-- Rechter Textblock -->
           <div class="md:col-span-8 text-center md:text-left">
             <span id="aboutEyebrow" class="text-[11px] uppercase tracking-[0.2em] theme-primary-text font-semibold">Aus meiner Küche</span>
             <h2 id="aboutSectionTitle" class="font-serif-display text-3xl sm:text-[2.5rem] font-bold theme-text-main mt-1.5 mb-4 leading-tight">
@@ -473,7 +496,6 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
       <div class="grid md:grid-cols-12 gap-10 items-start pb-10">
 
-        <!-- Spalte 1: Marke & Kurzinfo -->
         <div class="md:col-span-5">
           <div class="flex items-center gap-3 mb-3">
             <span class="w-8 h-8 rounded-full theme-primary-bg flex items-center justify-center font-serif-display text-lg font-bold shrink-0 overflow-hidden">
@@ -489,7 +511,6 @@
           </p>
         </div>
 
-        <!-- Spalte 2: Schnellnavigation -->
         <div class="md:col-span-3">
           <h4 id="footerNavTitle" class="text-[11px] uppercase tracking-[0.2em] opacity-60 font-semibold mb-4">Entdecken</h4>
           <ul class="space-y-2.5 text-sm">
@@ -507,7 +528,6 @@
           </ul>
         </div>
 
-        <!-- Spalte 3: Impressum & Datenschutz Card -->
         <div class="md:col-span-4">
           <div class="rounded-2xl bg-white/[0.045] border border-white/10 p-5 sm:p-6">
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -520,7 +540,6 @@
 
       </div>
 
-      <!-- Untere Meta-Leiste -->
       <div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
         <span id="footerBottomNote" class="opacity-60">Frisch aus der eigenen Backstube – ohne Werbung, rein privat.</span>
         <div>
@@ -539,7 +558,7 @@
     </div>
   </footer>
 
-  <!-- MODAL 1: Rezept-Detailansicht mit Bildergalerie -->
+  <!-- MODAL 1: Rezept-Detailansicht mit Bildergalerie, Gruppen-Zutaten, Schritt-Bildern & Notizen -->
   <div id="recipeDetailModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
     <div class="theme-page rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border editorial-border">
       <div class="relative theme-featured">
@@ -582,13 +601,19 @@
         <div class="grid md:grid-cols-12 gap-8">
           <div class="md:col-span-5">
             <h3 id="detailIngredientsTitle" class="font-serif-display text-2xl font-bold mb-2 theme-text-main">Zutaten</h3>
-            <p id="detailIngredientsHint" class="text-[11px] theme-text-muted opacity-80 mb-2">Klicke eine Zutat an, um sie beim Backen abzuhaken.</p>
-            <ul id="detailIngredients" class="space-y-1.5 text-sm"></ul>
+            <p id="detailIngredientsHint" class="text-[11px] theme-text-muted opacity-80 mb-3">Klicke eine Zutat an, um sie beim Backen abzuhaken.</p>
+            <div id="detailIngredients" class="space-y-4"></div>
           </div>
           <div class="md:col-span-7">
             <h3 id="detailStepsTitle" class="font-serif-display text-2xl font-bold mb-3 theme-text-main">Zubereitung</h3>
-            <ol id="detailSteps" class="space-y-3.5 text-sm"></ol>
+            <ol id="detailSteps" class="space-y-4 text-sm"></ol>
           </div>
+        </div>
+
+        <!-- Notizen / Tipps (erscheint als letztes im Rezept) -->
+        <div id="detailNotesSection" class="hidden mt-8 p-5 rounded-2xl theme-featured border editorial-border">
+          <h3 class="font-serif-display text-2xl font-bold theme-text-main mb-2">Notizen / Tipps</h3>
+          <p id="detailNotesText" class="text-sm theme-text-muted whitespace-pre-line leading-relaxed"></p>
         </div>
 
         <div class="mt-8 pt-5 border-t editorial-border flex flex-wrap items-center justify-between gap-4">
@@ -631,7 +656,7 @@
         <button onclick="closeModal('recipeFormModal')" class="theme-text-muted hover:opacity-80">✕</button>
       </div>
 
-      <form onsubmit="saveRecipe(event)" class="space-y-4">
+      <form onsubmit="saveRecipe(event)" class="space-y-5">
         <input type="hidden" id="editRecipeId" />
 
         <div>
@@ -650,7 +675,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold mb-1">Eigene Fotos hochladen (Mehrfachauswahl möglich)</label>
+          <label class="block text-xs font-semibold mb-1">Eigene Rezept-Fotos hochladen (Mehrfachauswahl möglich)</label>
           <input type="file" id="recImageFiles" accept="image/*" multiple onchange="previewSelectedImages(event)" class="w-full text-xs theme-text-muted file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#F4EDE2] file:text-[#2E231D] hover:file:opacity-90" />
           <div id="recImagesPreviewGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 mt-3"></div>
         </div>
@@ -677,14 +702,38 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold mb-1">Zutaten (eine pro Zeile, z. B. „250 g Weizenmehl“)</label>
-          <textarea id="recIngredients" rows="5" required class="w-full px-3.5 py-2 rounded-xl editorial-input text-sm theme-focus"></textarea>
+        <!-- Mehrere Zutatenlisten mit optionaler Überschrift -->
+        <div class="theme-card p-4 rounded-2xl border editorial-border space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <label class="block text-xs font-semibold">Zutatenlisten *</label>
+              <p class="text-[11px] theme-text-muted">Eine Zutat pro Zeile. Optional mehrere Gruppen mit Überschrift anlegen (z. B. „Für den Hefeteig“).</p>
+            </div>
+            <button type="button" onclick="addIngredientGroupRow()" class="px-3 py-1.5 rounded-full theme-featured hover:opacity-85 text-xs font-semibold border editorial-border">
+              + Zutatenliste hinzufügen
+            </button>
+          </div>
+          <div id="recIngredientGroupsList" class="space-y-3"></div>
         </div>
 
+        <!-- Einzelne Zubereitungsschritte mit optionalem Bild unterhalb des Schritts -->
+        <div class="theme-card p-4 rounded-2xl border editorial-border space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <label class="block text-xs font-semibold">Zubereitungsschritte *</label>
+              <p class="text-[11px] theme-text-muted">Zu jedem Schritt kannst du optional ein Foto hinzufügen (erscheint direkt unter dem Text).</p>
+            </div>
+            <button type="button" onclick="addStepEditorRow()" class="px-3 py-1.5 rounded-full theme-featured hover:opacity-85 text-xs font-semibold border editorial-border">
+              + Schritt hinzufügen
+            </button>
+          </div>
+          <div id="recStepsEditorList" class="space-y-3"></div>
+        </div>
+
+        <!-- Freitext Notizen / Tipps (erscheint als letztes im Rezept) -->
         <div>
-          <label class="block text-xs font-semibold mb-1">Zubereitungsschritte (ein Schritt pro Zeile)</label>
-          <textarea id="recSteps" rows="5" required class="w-full px-3.5 py-2 rounded-xl editorial-input text-sm theme-focus"></textarea>
+          <label class="block text-xs font-semibold mb-1">Notizen / Tipps</label>
+          <textarea id="recNotes" rows="4" placeholder="Optionale Tipps, Variationen oder Hinweise zur Aufbewahrung (erscheint ganz unten im Rezept)…" class="w-full px-3.5 py-2 rounded-xl editorial-input text-sm theme-focus"></textarea>
         </div>
 
         <button type="submit" id="saveRecipeBtn" class="w-full py-3 rounded-full theme-primary-bg text-sm font-semibold shadow-sm transition">
@@ -694,10 +743,9 @@
     </div>
   </div>
 
-  <!-- MODAL 4: Admin-Zentrale (mit übersichtlichen Reitern für alle Texte, Farben, Bilder & Saison) -->
+  <!-- MODAL 4: Admin-Zentrale -->
   <div id="adminDashboardModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
     <div class="theme-page rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border editorial-border overflow-hidden">
-      <!-- Modal Header -->
       <div class="px-6 sm:px-8 pt-6 pb-4 border-b editorial-border shrink-0">
         <div class="flex justify-between items-center mb-4">
           <div>
@@ -707,7 +755,6 @@
           <button type="button" onclick="cancelAdminDashboard()" class="w-9 h-9 rounded-full theme-featured flex items-center justify-center theme-text-main hover:opacity-80">✕</button>
         </div>
 
-        <!-- Tabs -->
         <div class="flex flex-wrap gap-1.5" id="adminTabsBar">
           <button type="button" onclick="switchAdminTab('brand')" data-admin-tab="brand" class="admin-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Kopf &amp; Bilder</button>
           <button type="button" onclick="switchAdminTab('colors')" data-admin-tab="colors" class="admin-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Farben &amp; Saison</button>
@@ -717,7 +764,6 @@
         </div>
       </div>
 
-      <!-- Scrollable Tab Body -->
       <div class="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1">
 
         <!-- TAB 1: KOPF & BILDER -->
@@ -774,14 +820,9 @@
         <!-- TAB 2: FARBEN & SAISONALES OVERLAY -->
         <div data-admin-panel="colors" class="admin-tab-panel hidden space-y-6">
           <div class="theme-card p-5 rounded-2xl border editorial-border space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="font-serif-display text-2xl font-bold">Saisonales Overlay</h3>
-                <p class="text-xs theme-text-muted">Sehr dezente Partikel, die automatisch nach der eingestellten Dauer (Standard: 2 Minuten) ausblenden.</p>
-              </div>
-              <button type="button" onclick="previewSeasonalOverlayFromAdmin()" class="px-3.5 py-1.5 rounded-full theme-featured hover:opacity-85 text-xs font-semibold border editorial-border">
-                Vorschau starten
-              </button>
+            <div>
+              <h3 class="font-serif-display text-2xl font-bold">Saisonales Overlay</h3>
+              <p class="text-xs theme-text-muted">Sehr dezente Partikel, die automatisch nach der eingestellten Dauer (Standard: 2 Minuten) ausblenden.</p>
             </div>
 
             <div class="grid sm:grid-cols-2 gap-4">
@@ -790,13 +831,13 @@
                 <select id="editSeasonalMode" onchange="previewSeasonalOverlayFromAdmin()" class="w-full px-3.5 py-2.5 rounded-xl editorial-input text-sm theme-focus">
                   <option value="auto">Automatisch nach aktuellem Datum</option>
                   <option value="off">Ausgeschaltet</option>
-                  <option value="winter">Winter – kleine Schneeflocken (Dez–Feb)</option>
-                  <option value="christmas">Advent &amp; Weihnachten – dezente Sterne (21.–26. Dez)</option>
+                  <option value="winter">Winter – kleine Schneeflocken (Januar)</option>
+                  <option value="christmas">Advent &amp; Weihnachten – dezente Sterne (Dezember)</option>
                   <option value="valentine">Valentinstag – kleine Herzen (12.–15. Feb)</option>
-                  <option value="easter">Ostern – kleine Hasen (Osterwoche)</option>
+                  <option value="easter">Ostern – kleine Ostereier (Osterwoche)</option>
                   <option value="spring">Frühling – zarte Kirschblüten (März–Mai)</option>
-                  <option value="halloween">Halloween – Kürbisse &amp; Fledermäuse (26.–31. Okt)</option>
-                  <option value="autumn">Herbst – kleine Herbstblätter (Sep–Nov)</option>
+                  <option value="autumn">Herbst – kleine Herbstblätter (01.10.–26.10.)</option>
+                  <option value="halloween">Halloween – Kürbisse &amp; Fledermäuse (27.–31. Okt)</option>
                 </select>
                 <p id="seasonalAutoInfo" class="text-[11px] theme-text-muted mt-1.5"></p>
               </div>
@@ -860,7 +901,7 @@
           </div>
 
           <div class="theme-card p-5 rounded-2xl border editorial-border space-y-3">
-            <h3 class="font-serif-display text-2xl font-bold">Rezeptbereich, Suche &amp; Detailansicht</h3>
+            <h3 class="font-serif-display text-2xl font-bold">Rezeptbereich &amp; Detailansicht</h3>
             <div class="grid sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold mb-1">Kleines Label über „Alle Rezepte“</label>
@@ -873,14 +914,6 @@
               <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold mb-1">Untertitel Rezeptbereich</label>
                 <input type="text" id="editRecipesSubtitle" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">Suchfeld-Platzhalter</label>
-                <input type="text" id="editSearchPlaceholder" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">Button „Alle“ (Filter)</label>
-                <input type="text" id="editFilterAllLabel" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
               </div>
               <div>
                 <label class="block text-xs font-semibold mb-1">Leerer Zustand – Überschrift</label>
@@ -1063,7 +1096,6 @@
 
       </div>
 
-      <!-- Sticky Footer in Modal -->
       <div class="px-6 sm:px-8 py-4 border-t editorial-border theme-page flex flex-col sm:flex-row gap-3 shrink-0">
         <button type="button" onclick="cancelAdminDashboard()" class="sm:w-1/3 py-3 rounded-full theme-featured hover:opacity-85 theme-text-main text-sm font-semibold transition">
           Abbrechen
@@ -1131,8 +1163,6 @@
       recipes_eyebrow: 'Aus dem Ofen',
       recipes_title: 'Alle Rezepte',
       recipes_subtitle: 'Stöbere nach Kategorien oder filtere gezielt nach vorhandenen Zutaten.',
-      search_placeholder: 'Zutat oder Rezept suchen…',
-      filter_all_label: 'Alle',
       empty_state_title: 'Aktuell passen keine Rezepte zu deiner Auswahl',
       empty_state_text: 'Sobald neue Rezepte aus dem Ofen kommen – oder du den Filter anpasst –, erscheinen sie genau hier.',
       no_photo_card_text: 'Kein Foto hochgeladen',
@@ -1190,6 +1220,66 @@
     const sessionReactions = new Set();
 
     // =========================================================================
+    // REZEPT-HELPER (ZUTATENGRUPPEN, SCHRITT-BILDER, NOTIZEN)
+    // =========================================================================
+    function isGroupMarker(line) {
+      return /^\[\[GROUP:[\s\S]*\]\]$/.test(String(line || '').trim());
+    }
+
+    function parseIngredientGroups(rawIngredients) {
+      const list = Array.isArray(rawIngredients) ? rawIngredients : [];
+      const groups = [];
+      let current = null;
+
+      for (const raw of list) {
+        const line = String(raw || '').trim();
+        if (!line) continue;
+        const m = line.match(/^\[\[GROUP:(.*)\]\]$/);
+        if (m) {
+          current = { title: m[1].trim(), items: [] };
+          groups.push(current);
+        } else {
+          if (!current) {
+            current = { title: '', items: [] };
+            groups.push(current);
+          }
+          current.items.push(line);
+        }
+      }
+
+      if (groups.length === 0) {
+        return [{ title: '', items: [] }];
+      }
+      return groups;
+    }
+
+    function parseRecipeStepsAndFallbackNotes(rec) {
+      const rawSteps = Array.isArray(rec.steps) ? rec.steps : [];
+      let fallbackNotes = '';
+      const steps = [];
+
+      for (const raw of rawSteps) {
+        const str = String(raw || '');
+        if (str.startsWith('[[NOTES]]')) {
+          fallbackNotes = str.replace(/^\[\[NOTES\]\]\n?/, '').trim();
+          continue;
+        }
+        const imgMatch = str.match(/\s*\[\[STEP_IMG:([^\]]+)\]\]\s*$/);
+        const imageUrl = imgMatch ? imgMatch[1].trim() : '';
+        const text = imgMatch ? str.slice(0, imgMatch.index).trim() : str.trim();
+        if (text || imageUrl) {
+          steps.push({ text, imageUrl });
+        }
+      }
+
+      const notes = (typeof rec.notes === 'string' && rec.notes.trim())
+        ? rec.notes.trim()
+        : fallbackNotes;
+
+      return { steps, notes };
+    }
+
+    // =========================================================================
     // INITIALISIERUNG & AUTH
     // =========================================================================
     async function initApp() {
@@ -1206,7 +1296,6 @@
         loadRecipes()
       ]);
 
-      // Startet das saisonale Overlay (falls nicht bereits beim Laden der Settings gestartet)
       if (!seasonalStartedOnce) {
         startSeasonalOverlay();
       }
@@ -1277,7 +1366,6 @@
       const { data, error } = await sb.from('site_settings').select('*').eq('id', 1).single();
       if (!error && data) {
         const rawColors = { ...(data.theme_colors || {}) };
-        // Fallback: falls custom_config noch nicht als SQL-Spalte existiert, kann es in theme_colors.__custom_config liegen
         const embeddedCustom = rawColors.__custom_config && typeof rawColors.__custom_config === 'object'
           ? rawColors.__custom_config
           : {};
@@ -1354,10 +1442,10 @@
       winter: 'Winter (kleine Schneeflocken)',
       christmas: 'Advent & Weihnachten (dezente Sterne)',
       valentine: 'Valentinstag (kleine Herzen)',
-      easter: 'Ostern (kleine Hasen)',
+      easter: 'Ostern (kleine Ostereier)',
       spring: 'Frühling (zarte Kirschblüten)',
-      halloween: 'Halloween (Kürbisse & Fledermäuse)',
       autumn: 'Herbst (kleine Herbstblätter)',
+      halloween: 'Halloween (Kürbisse & Fledermäuse)',
       off: 'Deaktiviert'
     };
 
@@ -1365,7 +1453,6 @@
     let seasonalResizeHandler = null;
     let seasonalStartedOnce = false;
 
-    // Gaußsche Osterformel für bewegliche Osterzeit
     function getEasterSunday(year) {
       const a = year % 19;
       const b = Math.floor(year / 100);
@@ -1379,20 +1466,23 @@
       const k = c % 4;
       const l = (32 + 2 * e + 2 * i - h - k) % 7;
       const m = Math.floor((a + 11 * h + 22 * l) / 451);
-      const month = Math.floor((h + l - 7 * m + 114) / 31); // 3=März, 4=April
+      const month = Math.floor((h + l - 7 * m + 114) / 31);
       const day = ((h + l - 7 * m + 114) % 31) + 1;
       return new Date(year, month - 1, day);
     }
 
     function detectAutoSeason(now = new Date()) {
-      const m = now.getMonth() + 1; // 1-12
+      const m = now.getMonth() + 1; // 1–12
       const d = now.getDate();
       const y = now.getFullYear();
 
-      // 1. Valentinstag (12.–15. Feb)
+      // 1. Winter = Januar
+      if (m === 1) return 'winter';
+
+      // 2. Valentinstag (12.–15. Feb)
       if (m === 2 && d >= 12 && d <= 15) return 'valentine';
 
-      // 2. Ostern (7 Tage vor Ostersonntag bis Ostermontag + 1 Tag)
+      // 3. Ostern (7 Tage vor Ostersonntag bis Ostermontag + 1 Tag)
       const easter = getEasterSunday(y);
       const easterStart = new Date(easter);
       easterStart.setDate(easter.getDate() - 7);
@@ -1401,20 +1491,17 @@
       const todayMid = new Date(y, now.getMonth(), d);
       if (todayMid >= easterStart && todayMid <= easterEnd) return 'easter';
 
-      // 3. Halloween (26.–31. Okt)
-      if (m === 10 && d >= 26 && d <= 31) return 'halloween';
-
-      // 4. Weihnachten / Hochadvent (21.–26. Dez; übriger Dez bleibt Winter-Schnee!)
-      if (m === 12 && d >= 21 && d <= 26) return 'christmas';
-
-      // 5. Winter (Dez, Jan, Feb)
-      if (m === 12 || m === 1 || m === 2) return 'winter';
-
-      // 6. Frühling (März, April, Mai)
+      // 4. Frühling (März–Mai, außerhalb der Osterwoche)
       if (m >= 3 && m <= 5) return 'spring';
 
-      // 7. Herbst (Sep, Okt, Nov)
-      if (m >= 9 && m <= 11) return 'autumn';
+      // 5. Herbst = 01.10. bis 26.10.
+      if (m === 10 && d >= 1 && d <= 26) return 'autumn';
+
+      // 6. Halloween (27.–31. Okt)
+      if (m === 10 && d >= 27 && d <= 31) return 'halloween';
+
+      // 7. Advent & Weihnachten = Dezember
+      if (m === 12) return 'christmas';
 
       return 'off';
     }
@@ -1427,10 +1514,10 @@
         case 'winter': return ['#8DA8BE', '#A7BED1', '#C2D3E1'];
         case 'christmas': return ['#D4A44A', '#C86D51', '#DEC078'];
         case 'valentine': return ['#D66A73', '#C86D51', '#E3979E'];
-        case 'easter': return ['#B68A67', '#C86D51', '#9E7B64'];
+        case 'easter': return ['#D98897', '#DFBA6F', '#8FA8BE', '#9BB589'];
         case 'spring': return ['#E59EAD', '#F0BFC9', '#D68295'];
-        case 'halloween': return ['#C86D51', '#5B463E', '#D88B48'];
         case 'autumn': return ['#C86D51', '#D4924A', '#9D533C'];
+        case 'halloween': return ['#C86D51', '#5B463E', '#D88B48'];
         default: return ['#9CB6CC'];
       }
     }
@@ -1466,22 +1553,28 @@
         ctx.bezierCurveTo(-s * 0.6, -s * 0.95, -s * 0.9, -s * 0.35, 0, s * 0.35);
         ctx.fill();
       } else if (season === 'easter') {
-        // Kleiner sitzender Osterhase (Silhouette)
+        // Kleines dekoriertes Osterei
         ctx.beginPath();
-        // Körper
-        ctx.ellipse(0, s * 0.25, s * 0.42, s * 0.5, 0, 0, Math.PI * 2);
-        // Kopf
-        ctx.ellipse(s * 0.22, -s * 0.3, s * 0.27, s * 0.24, 0, 0, Math.PI * 2);
-        // Stummelschwänzchen
-        ctx.ellipse(-s * 0.42, s * 0.35, s * 0.14, s * 0.14, 0, 0, Math.PI * 2);
+        ctx.moveTo(0, -s * 0.85);
+        ctx.bezierCurveTo(s * 0.58, -s * 0.82, s * 0.68, s * 0.08, s * 0.56, s * 0.45);
+        ctx.bezierCurveTo(s * 0.42, s * 0.88, -s * 0.42, s * 0.88, -s * 0.56, s * 0.45);
+        ctx.bezierCurveTo(-s * 0.68, s * 0.08, -s * 0.58, -s * 0.82, 0, -s * 0.85);
         ctx.fill();
-        // Zwei Ohren
+        // Zartes Zickzack-Dekorband auf dem Ei
+        ctx.save();
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.lineWidth = Math.max(0.9, s * 0.14);
+        ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.ellipse(s * 0.14, -s * 0.75, s * 0.1, s * 0.34, -0.18, 0, Math.PI * 2);
-        ctx.ellipse(s * 0.31, -s * 0.73, s * 0.1, s * 0.32, 0.12, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(-s * 0.7, -s * 0.05);
+        ctx.lineTo(-s * 0.35, s * 0.16);
+        ctx.lineTo(0, -s * 0.06);
+        ctx.lineTo(s * 0.35, s * 0.16);
+        ctx.lineTo(s * 0.7, -s * 0.05);
+        ctx.stroke();
+        ctx.restore();
       } else if (season === 'spring') {
-        // Zartes Kirschblüten-Blatt / 5-Blatt-Blüte
         if (p.variant === 0) {
           for (let i = 0; i < 5; i++) {
             ctx.rotate((Math.PI * 2) / 5);
@@ -1495,7 +1588,6 @@
           ctx.fill();
         }
       } else if (season === 'autumn') {
-        // Kleines Herbstblatt
         ctx.beginPath();
         ctx.moveTo(0, -s * 0.85);
         ctx.quadraticCurveTo(s * 0.75, -s * 0.2, s * 0.35, s * 0.5);
@@ -1510,7 +1602,6 @@
         ctx.stroke();
       } else if (season === 'halloween') {
         if (p.variant === 0) {
-          // Winziger Kürbis
           ctx.beginPath();
           ctx.ellipse(0, s * 0.1, s * 0.62, s * 0.48, 0, 0, Math.PI * 2);
           ctx.fill();
@@ -1520,7 +1611,6 @@
           ctx.quadraticCurveTo(s * 0.1, -s * 0.65, s * 0.25, -s * 0.7);
           ctx.stroke();
         } else {
-          // Winzige Fledermaus-Silhouette
           ctx.beginPath();
           ctx.moveTo(0, -s * 0.12);
           ctx.quadraticCurveTo(s * 0.55, -s * 0.65, s * 0.95, -s * 0.05);
@@ -1532,7 +1622,6 @@
           ctx.fill();
         }
       } else if (season === 'christmas') {
-        // Feiner 4-zackiger Adventsstern
         ctx.beginPath();
         for (let i = 0; i < 4; i++) {
           ctx.rotate(Math.PI / 2);
@@ -1606,7 +1695,7 @@
       const particles = Array.from({ length: count }, (_, idx) => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        size: 5.5 + Math.random() * 4.5, // klein & dezent (5.5–10 px Radius)
+        size: 5.5 + Math.random() * 4.5,
         speedY: 0.28 + Math.random() * 0.42,
         speedX: (Math.random() - 0.5) * 0.25,
         swayAmp: 0.2 + Math.random() * 0.35,
@@ -1625,7 +1714,6 @@
         const elapsed = now - startTime;
         if (elapsed >= durationMs) {
           stopSeasonalOverlay();
-          window.removeEventListener('resize', resizeCanvas);
           return;
         }
 
@@ -1658,6 +1746,40 @@
     }
 
     // =========================================================================
+    // BACK-TIPPS SLIDER
+    // =========================================================================
+    function scrollTipsSlider(direction) {
+      const container = document.getElementById('tipsContainer');
+      if (!container) return;
+      const firstCard = container.querySelector('.tip-card-item');
+      const step = firstCard ? (firstCard.offsetWidth + 24) : 340;
+      container.scrollBy({ left: direction * step, behavior: 'smooth' });
+    }
+
+    function updateTipsSliderDots() {
+      const container = document.getElementById('tipsContainer');
+      const dotsEl = document.getElementById('tipsSliderDots');
+      if (!container || !dotsEl || dotsEl.classList.contains('hidden')) return;
+      const maxScroll = container.scrollWidth - container.clientWidth;
+      if (maxScroll <= 0) return;
+      const ratio = container.scrollLeft / maxScroll;
+      const dots = dotsEl.querySelectorAll('button');
+      const activeIdx = Math.min(dots.length - 1, Math.round(ratio * (dots.length - 1)));
+      dots.forEach((dot, idx) => {
+        dot.className = idx === activeIdx
+          ? 'w-5 h-1.5 rounded-full theme-primary-bg transition-all'
+          : 'w-1.5 h-1.5 rounded-full bg-black/20 hover:bg-black/35 transition-all';
+      });
+    }
+
+    function jumpTipsSliderTo(idx, totalDots) {
+      const container = document.getElementById('tipsContainer');
+      if (!container || totalDots <= 1) return;
+      const maxScroll = container.scrollWidth - container.clientWidth;
+      container.scrollTo({ left: (idx / (totalDots - 1)) * maxScroll, behavior: 'smooth' });
+    }
+
+    // =========================================================================
     // DARSTELLUNG (UI RENDERING)
     // =========================================================================
     function renderSiteContent() {
@@ -1669,7 +1791,6 @@
       document.getElementById('headerSiteSubtitle').textContent = subtitle;
       document.getElementById('footerBrandTitle').textContent = title;
 
-      // Navigationstexte (Desktop, Mobile & Footer)
       document.getElementById('navRecipesLink').textContent = cfg('nav_recipes');
       document.getElementById('navTipsLink').textContent = cfg('nav_tips');
       document.getElementById('navAboutLink').textContent = cfg('nav_about');
@@ -1679,7 +1800,6 @@
       document.getElementById('mobileNavAboutLink').textContent = cfg('nav_about');
       document.getElementById('mobileNavImprintLink').textContent = cfg('nav_imprint');
 
-      // Header & Footer Logo
       const logoImg = document.getElementById('headerLogoImg');
       const logoFallback = document.getElementById('headerLogoFallback');
       const footerLogoImg = document.getElementById('footerLogoImg');
@@ -1700,7 +1820,6 @@
         footerLogoFallback.classList.remove('hidden');
       }
 
-      // Hero & Rezepte-Bereich Texte
       document.getElementById('featuredBadgeText').textContent = cfg('featured_badge_text');
       document.getElementById('featuredButtonText').textContent = cfg('featured_button_text');
       document.getElementById('featuredNoImageText').textContent = cfg('featured_no_image_text');
@@ -1708,11 +1827,9 @@
       document.getElementById('recipesEyebrow').textContent = cfg('recipes_eyebrow');
       document.getElementById('recipesSectionTitle').textContent = cfg('recipes_title');
       document.getElementById('recipesSectionSubtitle').textContent = cfg('recipes_subtitle');
-      document.getElementById('ingredientSearch').placeholder = cfg('search_placeholder');
       document.getElementById('emptyStateTitle').textContent = cfg('empty_state_title');
       document.getElementById('emptyStateText').textContent = cfg('empty_state_text');
 
-      // Detailmodal-Labels
       document.getElementById('detailPrepLabel').textContent = cfg('detail_prep_label');
       document.getElementById('detailBakeLabel').textContent = cfg('detail_bake_label');
       document.getElementById('detailTempLabel').textContent = cfg('detail_temp_label');
@@ -1722,21 +1839,35 @@
       document.getElementById('detailStepsTitle').textContent = cfg('detail_steps_title');
       document.getElementById('detailReactionPrompt').textContent = cfg('detail_reaction_prompt');
 
-      // Back-Tipps
+      // Back-Tipps: <= 2 Tipps als Grid, > 2 Tipps als horizontaler Slider
       document.getElementById('tipsEyebrow').textContent = cfg('tips_eyebrow');
       document.getElementById('tipsSectionTitle').textContent = siteSettings.tips_title || 'Kleine Helfer & Back-Tipps';
       document.getElementById('tipsNoteText').textContent = cfg('tips_note');
 
       const tipsContainer = document.getElementById('tipsContainer');
+      const sliderControls = document.getElementById('tipsSliderControls');
+      const sliderDots = document.getElementById('tipsSliderDots');
       const tips = Array.isArray(siteSettings.tips) ? siteSettings.tips : [];
-      tipsContainer.className = (tips.length > 0 && tips.length % 3 === 0)
-        ? 'grid md:grid-cols-3 gap-6'
-        : 'grid md:grid-cols-2 gap-6';
+      const useSlider = tips.length > 2;
+
+      sliderControls.classList.toggle('hidden', !useSlider);
+      sliderDots.classList.toggle('hidden', !useSlider);
+
+      if (useSlider) {
+        tipsContainer.className = 'flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2';
+        tipsContainer.onscroll = updateTipsSliderDots;
+      } else {
+        tipsContainer.className = 'grid md:grid-cols-2 gap-6';
+        tipsContainer.onscroll = null;
+      }
 
       tipsContainer.innerHTML = tips.map((tip, index) => {
         const num = String(index + 1).padStart(2, '0');
+        const sliderCardClasses = useSlider
+          ? 'shrink-0 w-[86%] sm:w-[68%] md:w-[calc(50%-0.75rem)] snap-start'
+          : '';
         return `
-          <div class="theme-card p-6 sm:p-7 rounded-2xl editorial-card relative overflow-hidden flex flex-col">
+          <div class="tip-card-item theme-card p-6 sm:p-7 rounded-2xl editorial-card relative overflow-hidden flex flex-col ${sliderCardClasses}">
             <div class="flex items-center justify-between mb-3">
               <span class="font-serif-display text-3xl font-bold theme-primary-text opacity-45 leading-none">${num}</span>
               <span class="w-8 h-[2px] rounded-full theme-primary-bg opacity-45"></span>
@@ -1747,7 +1878,20 @@
         `;
       }).join('');
 
-      // Über mich (Texte & optionales eigenes Foto)
+      if (useSlider) {
+        const dotCount = tips.length;
+        sliderDots.innerHTML = Array.from({ length: dotCount }, (_, i) => `
+          <button type="button" aria-label="Tipp ${i + 1}" onclick="jumpTipsSliderTo(${i}, ${dotCount})" class="${
+            i === 0
+              ? 'w-5 h-1.5 rounded-full theme-primary-bg transition-all'
+              : 'w-1.5 h-1.5 rounded-full bg-black/20 hover:bg-black/35 transition-all'
+          }"></button>
+        `).join('');
+      } else {
+        sliderDots.innerHTML = '';
+      }
+
+      // Über mich
       document.getElementById('aboutEyebrow').textContent = cfg('about_eyebrow');
       document.getElementById('aboutSectionTitle').textContent = siteSettings.about_title || 'Über mich & meine Backstube';
       document.getElementById('aboutSectionText').textContent = siteSettings.about_text || '';
@@ -1790,13 +1934,12 @@
 
     function renderCategoryFilterBar() {
       const bar = document.getElementById('categoryFilterBar');
-      const allLabel = cfg('filter_all_label') || 'Alle';
       const allBtn = `
         <button onclick="selectCategory('all')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${
           activeCategoryId === 'all'
             ? 'theme-primary-bg shadow-sm'
             : 'theme-card theme-text-muted border editorial-border hover:opacity-80'
-        }">${escapeHtml(allLabel)}</button>
+        }">Alle</button>
       `;
       const catBtns = categories.map(cat => `
         <button onclick="selectCategory('${cat.id}')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${
@@ -1923,7 +2066,7 @@
         if (!matchesCat) return false;
 
         if (!searchTerm) return true;
-        const ingredients = Array.isArray(rec.ingredients) ? rec.ingredients : [];
+        const ingredients = (Array.isArray(rec.ingredients) ? rec.ingredients : []).filter(ing => !isGroupMarker(ing));
         const inIngredients = ingredients.some(ing => String(ing).toLowerCase().includes(searchTerm));
         const inTitle = String(rec.title || '').toLowerCase().includes(searchTerm);
         return inIngredients || inTitle;
@@ -1941,7 +2084,7 @@
         const imgs = getRecipeImages(rec);
         const cardImg = imgs.length > 0 ? imgs[0] : fallbackUrl;
         const matchingIngredients = searchTerm
-          ? (rec.ingredients || []).filter(ing => String(ing).toLowerCase().includes(searchTerm))
+          ? (rec.ingredients || []).filter(ing => !isGroupMarker(ing) && String(ing).toLowerCase().includes(searchTerm))
           : [];
 
         return `
@@ -2079,7 +2222,7 @@
     }
 
     // =========================================================================
-    // REZEPT-DETAILANSICHT & MEHRFACH-BILDERGALERIE
+    // REZEPT-DETAILANSICHT (MIT GRUPPEN-ZUTATEN, SCHRITT-BILDERN & NOTIZEN)
     // =========================================================================
     function openRecipeDetail(recipeId) {
       const rec = recipes.find(r => r.id === recipeId);
@@ -2103,13 +2246,32 @@
 
       updateDetailIngredients();
 
-      const steps = Array.isArray(rec.steps) ? rec.steps : [];
+      const { steps, notes } = parseRecipeStepsAndFallbackNotes(rec);
       document.getElementById('detailSteps').innerHTML = steps.map((step, i) => `
         <li class="flex items-start gap-3 leading-relaxed theme-text-main">
           <span class="w-6 h-6 rounded-full theme-featured theme-primary-text font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
-          <span>${escapeHtml(step)}</span>
+          <div class="flex-1 min-w-0">
+            ${step.text ? `<p class="leading-relaxed">${escapeHtml(step.text)}</p>` : ''}
+            ${step.imageUrl ? `
+              <img
+                src="${escapeHtml(step.imageUrl)}"
+                alt="Schritt ${i + 1}"
+                class="mt-3 rounded-2xl max-h-64 w-full sm:w-auto object-cover border editorial-border shadow-xs"
+              />
+            ` : ''}
+          </div>
         </li>
       `).join('');
+
+      const notesSection = document.getElementById('detailNotesSection');
+      const notesText = document.getElementById('detailNotesText');
+      if (notes) {
+        notesText.textContent = notes;
+        notesSection.classList.remove('hidden');
+      } else {
+        notesText.textContent = '';
+        notesSection.classList.add('hidden');
+      }
 
       document.getElementById('detailReactions').innerHTML = renderReactionButtons(rec);
 
@@ -2176,24 +2338,128 @@
       const unit = currentDetailRecipe.servings_unit || 'Stück';
       document.getElementById('detailServingsDisplay').textContent = `${currentServings} ${unit}`;
 
-      const ingredients = Array.isArray(currentDetailRecipe.ingredients) ? currentDetailRecipe.ingredients : [];
-      document.getElementById('detailIngredients').innerHTML = ingredients.map(line => {
-        const scaled = String(line).replace(/^(\d+(?:[.,]\d+)?)/, (match) => {
-          const num = parseFloat(match.replace(',', '.')) * factor;
-          return Number.isInteger(num) ? num : num.toFixed(1).replace('.', ',');
-        });
-        return `
-          <li onclick="this.classList.toggle('checked')" class="ingredient-item cursor-pointer py-2 px-2.5 rounded-xl hover:bg-black/5 border-b editorial-border theme-text-main flex items-center gap-2.5 transition">
-            <span class="w-3.5 h-3.5 rounded border border-current opacity-50 shrink-0"></span>
-            <span>${escapeHtml(scaled)}</span>
-          </li>
-        `;
-      }).join('');
+      const groups = parseIngredientGroups(currentDetailRecipe.ingredients);
+      document.getElementById('detailIngredients').innerHTML = groups.map(group => `
+        <div>
+          ${group.title ? `<h4 class="font-sans font-bold text-sm theme-text-main mb-1.5">${escapeHtml(group.title)}</h4>` : ''}
+          <ul class="space-y-1 text-sm">
+            ${group.items.map(line => {
+              const scaled = String(line).replace(/^(\d+(?:[.,]\d+)?)/, (match) => {
+                const num = parseFloat(match.replace(',', '.')) * factor;
+                return Number.isInteger(num) ? num : num.toFixed(1).replace('.', ',');
+              });
+              return `
+                <li onclick="this.classList.toggle('checked')" class="ingredient-item cursor-pointer py-1.5 px-2.5 rounded-xl hover:bg-black/5 border-b editorial-border theme-text-main flex items-center gap-2.5 transition">
+                  <span class="w-3.5 h-3.5 rounded border border-current opacity-50 shrink-0"></span>
+                  <span>${escapeHtml(scaled)}</span>
+                </li>
+              `;
+            }).join('')}
+          </ul>
+        </div>
+      `).join('');
     }
 
     // =========================================================================
-    // ADMIN: REZEPT ERSTELLEN, BEARBEITEN, LÖSCHEN & MEHRFACH-BILD-UPLOAD
+    // ADMIN: REZEPT FORMULAR (ZUTATENLISTEN, SCHRITTE MIT BILD & NOTIZEN)
     // =========================================================================
+    function addIngredientGroupRow(title = '', items = []) {
+      const list = document.getElementById('recIngredientGroupsList');
+      const div = document.createElement('div');
+      div.className = 'ing-group-row p-3 rounded-xl theme-page border editorial-border space-y-2';
+      div.innerHTML = `
+        <div class="flex items-center gap-2">
+          <input
+            type="text"
+            value="${escapeHtml(title)}"
+            placeholder="Optionale Überschrift (z. B. Für den Hefeteig)"
+            class="ing-group-title flex-1 px-3 py-1.5 rounded-lg editorial-input text-xs font-semibold theme-focus"
+          />
+          <button type="button" onclick="removeIngredientGroupRow(this)" title="Zutatenliste entfernen" class="px-2.5 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold hover:bg-red-200 transition">✕</button>
+        </div>
+        <textarea
+          rows="4"
+          placeholder="Eine Zutat pro Zeile (z. B. 450 g Weizenmehl)"
+          class="ing-group-items w-full px-3 py-2 rounded-lg editorial-input text-xs theme-focus"
+        >${escapeHtml((items || []).join('\n'))}</textarea>
+      `;
+      list.appendChild(div);
+    }
+
+    function removeIngredientGroupRow(btn) {
+      const list = document.getElementById('recIngredientGroupsList');
+      if (list.querySelectorAll('.ing-group-row').length <= 1) {
+        const row = btn.closest('.ing-group-row');
+        row.querySelector('.ing-group-title').value = '';
+        row.querySelector('.ing-group-items').value = '';
+        return;
+      }
+      btn.closest('.ing-group-row').remove();
+    }
+
+    function addStepEditorRow(text = '', imageUrl = '') {
+      const list = document.getElementById('recStepsEditorList');
+      const div = document.createElement('div');
+      div.className = 'step-editor-row p-3 rounded-xl theme-page border editorial-border space-y-2';
+      div.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="step-row-label text-xs font-bold theme-primary-text">Schritt</span>
+          <button type="button" onclick="removeStepEditorRow(this)" title="Schritt entfernen" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-bold hover:bg-red-200 transition">✕</button>
+        </div>
+        <textarea rows="2" placeholder="Zubereitungsschritt beschreiben…" class="step-text-input w-full px-3 py-2 rounded-lg editorial-input text-xs theme-focus">${escapeHtml(text)}</textarea>
+        <input type="hidden" class="step-existing-img" value="${escapeHtml(imageUrl)}" />
+        <input type="file" accept="image/*" class="step-file-input hidden" onchange="handleStepFileSelect(this)" />
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="this.closest('.step-editor-row').querySelector('.step-file-input').click()" class="px-3 py-1.5 rounded-full theme-featured hover:opacity-85 text-[11px] font-semibold border editorial-border">
+            📷 Bild zu diesem Schritt hinzufügen
+          </button>
+          <div class="step-img-preview-wrap ${imageUrl ? '' : 'hidden'} flex items-center gap-2">
+            <img src="${escapeHtml(imageUrl)}" alt="Schritt-Bild" class="step-img-preview h-14 w-20 object-cover rounded-lg border editorial-border" />
+            <button type="button" onclick="clearStepRowImage(this)" class="text-[11px] text-red-700 underline">Bild entfernen</button>
+          </div>
+        </div>
+      `;
+      list.appendChild(div);
+      renumberStepEditorRows();
+    }
+
+    function removeStepEditorRow(btn) {
+      const list = document.getElementById('recStepsEditorList');
+      if (list.querySelectorAll('.step-editor-row').length <= 1) {
+        const row = btn.closest('.step-editor-row');
+        row.querySelector('.step-text-input').value = '';
+        clearStepRowImage(btn);
+        return;
+      }
+      btn.closest('.step-editor-row').remove();
+      renumberStepEditorRows();
+    }
+
+    function renumberStepEditorRows() {
+      document.querySelectorAll('#recStepsEditorList .step-row-label').forEach((el, idx) => {
+        el.textContent = `Schritt ${idx + 1}`;
+      });
+    }
+
+    function handleStepFileSelect(input) {
+      const file = input.files?.[0];
+      const row = input.closest('.step-editor-row');
+      const wrap = row.querySelector('.step-img-preview-wrap');
+      const img = row.querySelector('.step-img-preview');
+      if (file) {
+        img.src = URL.createObjectURL(file);
+        wrap.classList.remove('hidden');
+      }
+    }
+
+    function clearStepRowImage(btn) {
+      const row = btn.closest('.step-editor-row');
+      row.querySelector('.step-existing-img').value = '';
+      row.querySelector('.step-file-input').value = '';
+      row.querySelector('.step-img-preview').src = '';
+      row.querySelector('.step-img-preview-wrap').classList.add('hidden');
+    }
+
     function openRecipeForm(recipe = null) {
       document.getElementById('recipeFormTitle').textContent = recipe ? 'Rezept bearbeiten' : 'Neues Rezept';
       document.getElementById('editRecipeId').value = recipe ? recipe.id : '';
@@ -2204,9 +2470,33 @@
       document.getElementById('recTemp').value = recipe ? (recipe.temperature || '') : '';
       document.getElementById('recServings').value = recipe ? (recipe.servings || 12) : 12;
       document.getElementById('recServingsUnit').value = recipe ? (recipe.servings_unit || 'Stück') : 'Stück';
-      document.getElementById('recIngredients').value = recipe && Array.isArray(recipe.ingredients) ? recipe.ingredients.join('\n') : '';
-      document.getElementById('recSteps').value = recipe && Array.isArray(recipe.steps) ? recipe.steps.join('\n') : '';
       document.getElementById('recImageFiles').value = '';
+
+      // Zutatenlisten laden
+      const ingListEl = document.getElementById('recIngredientGroupsList');
+      ingListEl.innerHTML = '';
+      if (recipe) {
+        const groups = parseIngredientGroups(recipe.ingredients);
+        groups.forEach(g => addIngredientGroupRow(g.title, g.items));
+      } else {
+        addIngredientGroupRow('', []);
+      }
+
+      // Zubereitungsschritte & Notizen laden
+      const stepsListEl = document.getElementById('recStepsEditorList');
+      stepsListEl.innerHTML = '';
+      if (recipe) {
+        const { steps, notes } = parseRecipeStepsAndFallbackNotes(recipe);
+        if (steps.length > 0) {
+          steps.forEach(s => addStepEditorRow(s.text, s.imageUrl));
+        } else {
+          addStepEditorRow('', '');
+        }
+        document.getElementById('recNotes').value = notes;
+      } else {
+        addStepEditorRow('', '');
+        document.getElementById('recNotes').value = '';
+      }
 
       existingFormImages = recipe ? [...getRecipeImages(recipe)] : [];
       newFormImageFiles = [];
@@ -2267,8 +2557,27 @@
 
       try {
         const id = document.getElementById('editRecipeId').value;
-        const uploadedUrls = [...existingFormImages];
 
+        // 1. Zutatenlisten einsammeln
+        const compiledIngredients = [];
+        let ingredientLineCount = 0;
+        document.querySelectorAll('#recIngredientGroupsList .ing-group-row').forEach(row => {
+          const groupTitle = row.querySelector('.ing-group-title').value.trim();
+          const lines = row.querySelector('.ing-group-items').value.split('\n').map(s => s.trim()).filter(Boolean);
+          if (lines.length === 0) return;
+          ingredientLineCount += lines.length;
+          if (groupTitle) {
+            compiledIngredients.push(`[[GROUP:${groupTitle}]]`);
+          }
+          compiledIngredients.push(...lines);
+        });
+
+        if (ingredientLineCount === 0) {
+          throw new Error('Bitte mindestens eine Zutat angeben.');
+        }
+
+        // 2. Rezept-Hauptfotos hochladen
+        const uploadedUrls = [...existingFormImages];
         for (const file of newFormImageFiles) {
           const ext = file.name.split('.').pop();
           const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
@@ -2279,6 +2588,31 @@
           uploadedUrls.push(urlData.publicUrl);
         }
 
+        // 3. Zubereitungsschritte inkl. optionaler Schritt-Bilder hochladen
+        const compiledSteps = [];
+        const stepRows = Array.from(document.querySelectorAll('#recStepsEditorList .step-editor-row'));
+        for (const row of stepRows) {
+          const stepText = row.querySelector('.step-text-input').value.trim();
+          let stepImgUrl = row.querySelector('.step-existing-img').value.trim();
+          const stepFile = row.querySelector('.step-file-input').files?.[0];
+          if (stepFile) {
+            const ext = stepFile.name.split('.').pop();
+            const fileName = `step-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+            const { error: uploadError } = await sb.storage.from('rezept-bilder').upload(fileName, stepFile);
+            if (uploadError) throw uploadError;
+            const { data: urlData } = sb.storage.from('rezept-bilder').getPublicUrl(fileName);
+            stepImgUrl = urlData.publicUrl;
+          }
+          if (stepText || stepImgUrl) {
+            compiledSteps.push(stepImgUrl ? `${stepText} [[STEP_IMG:${stepImgUrl}]]`.trim() : stepText);
+          }
+        }
+
+        if (compiledSteps.length === 0) {
+          throw new Error('Bitte mindestens einen Zubereitungsschritt angeben.');
+        }
+
+        const notesText = document.getElementById('recNotes').value.trim();
         const checkedCats = Array.from(document.querySelectorAll('input[name="recCategories"]:checked')).map(cb => cb.value);
 
         const payload = {
@@ -2290,19 +2624,31 @@
           temperature: document.getElementById('recTemp').value.trim(),
           servings: parseInt(document.getElementById('recServings').value, 10) || 12,
           servings_unit: document.getElementById('recServingsUnit').value.trim() || 'Stück',
-          ingredients: document.getElementById('recIngredients').value.split('\n').map(s => s.trim()).filter(Boolean),
-          steps: document.getElementById('recSteps').value.split('\n').map(s => s.trim()).filter(Boolean),
+          ingredients: compiledIngredients,
+          steps: compiledSteps,
+          notes: notesText,
           image_url: uploadedUrls[0] || '',
           image_urls: uploadedUrls
         };
 
-        if (id) {
-          const { error } = await sb.from('recipes').update(payload).eq('id', id);
-          if (error) throw error;
-        } else {
-          const { error } = await sb.from('recipes').insert([payload]);
-          if (error) throw error;
+        const runMutation = async (body) => {
+          return id
+            ? await sb.from('recipes').update(body).eq('id', id)
+            : await sb.from('recipes').insert([body]);
+        };
+
+        let { error } = await runMutation(payload);
+        // Fallback falls die Spalte "notes" in Supabase noch nicht angelegt wurde
+        if (error && String(error.message || '').includes('notes')) {
+          const fallbackPayload = { ...payload };
+          delete fallbackPayload.notes;
+          if (notesText) {
+            fallbackPayload.steps = [...compiledSteps, `[[NOTES]]\n${notesText}`];
+          }
+          const retry = await runMutation(fallbackPayload);
+          error = retry.error;
         }
+        if (error) throw error;
 
         await loadRecipes();
         closeModal('recipeFormModal');
@@ -2343,7 +2689,6 @@
     function openAdminDashboard() {
       switchAdminTab('brand');
 
-      // Tab 1: Kopf & Bilder
       document.getElementById('editSiteTitle').value = siteSettings.site_title || 'Backlust & Ofenglück';
       document.getElementById('editSiteSubtitle').value = siteSettings.site_subtitle ?? '';
       document.getElementById('editLogoUrl').value = siteSettings.logo_url || '';
@@ -2371,7 +2716,6 @@
         fallbackPrev.classList.add('hidden');
       }
 
-      // Tab 2: Saison & Farben
       document.getElementById('editSeasonalMode').value = cfg('seasonal_mode') || 'auto';
       document.getElementById('editSeasonalDuration').value = cfg('seasonal_duration_seconds') || 120;
       document.getElementById('editSeasonalUseCustomColor').checked = Boolean(cfg('seasonal_use_custom_color'));
@@ -2382,7 +2726,6 @@
       persistedLastColors = { ...(siteSettings.last_saved_colors || {}) };
       renderColorPaletteGrid(savedColors);
 
-      // Tab 3: Kategorien, Rezept des Monats & Rezepttexte
       renderAdminCategories();
       const select = document.getElementById('featuredRecipeSelect');
       select.innerHTML = `<option value="">Automatisch (neuestes Rezept)</option>` +
@@ -2394,8 +2737,6 @@
       document.getElementById('editRecipesEyebrow').value = cfg('recipes_eyebrow');
       document.getElementById('editRecipesTitle').value = cfg('recipes_title');
       document.getElementById('editRecipesSubtitle').value = cfg('recipes_subtitle');
-      document.getElementById('editSearchPlaceholder').value = cfg('search_placeholder');
-      document.getElementById('editFilterAllLabel').value = cfg('filter_all_label');
       document.getElementById('editEmptyStateTitle').value = cfg('empty_state_title');
       document.getElementById('editEmptyStateText').value = cfg('empty_state_text');
       document.getElementById('editNoPhotoCardText').value = cfg('no_photo_card_text');
@@ -2409,7 +2750,6 @@
       document.getElementById('editDetailStepsTitle').value = cfg('detail_steps_title');
       document.getElementById('editDetailReactionPrompt').value = cfg('detail_reaction_prompt');
 
-      // Tab 4: Tipps & Über mich
       document.getElementById('editTipsEyebrow').value = cfg('tips_eyebrow');
       document.getElementById('editTipsTitle').value = siteSettings.tips_title || 'Kleine Helfer & Back-Tipps';
       document.getElementById('editTipsNote').value = cfg('tips_note');
@@ -2424,7 +2764,6 @@
       document.getElementById('editAboutArchTag').value = cfg('about_arch_tag');
       document.getElementById('editAboutSignature').value = cfg('about_signature');
 
-      // Tab 5: Navigation, Footer & Impressum
       document.getElementById('editNavRecipes').value = cfg('nav_recipes');
       document.getElementById('editNavTips').value = cfg('nav_tips');
       document.getElementById('editNavAbout').value = cfg('nav_about');
@@ -2679,8 +3018,6 @@
           recipes_eyebrow: document.getElementById('editRecipesEyebrow').value.trim(),
           recipes_title: document.getElementById('editRecipesTitle').value.trim() || DEFAULT_CUSTOM_CONFIG.recipes_title,
           recipes_subtitle: document.getElementById('editRecipesSubtitle').value.trim(),
-          search_placeholder: document.getElementById('editSearchPlaceholder').value.trim() || DEFAULT_CUSTOM_CONFIG.search_placeholder,
-          filter_all_label: document.getElementById('editFilterAllLabel').value.trim() || DEFAULT_CUSTOM_CONFIG.filter_all_label,
           empty_state_title: document.getElementById('editEmptyStateTitle').value.trim() || DEFAULT_CUSTOM_CONFIG.empty_state_title,
           empty_state_text: document.getElementById('editEmptyStateText').value.trim(),
           no_photo_card_text: document.getElementById('editNoPhotoCardText').value.trim() || DEFAULT_CUSTOM_CONFIG.no_photo_card_text,
@@ -2732,7 +3069,6 @@
 
         let { error } = await sb.from('site_settings').update(updated).eq('id', 1);
 
-        // Fallback falls optionale Spalten (custom_config / last_saved_colors) in Supabase noch nicht existieren
         if (error && (String(error.message || '').includes('last_saved_colors') || String(error.message || '').includes('custom_config'))) {
           const fallbackUpdated = { ...updated };
           if (String(error.message || '').includes('last_saved_colors')) {
