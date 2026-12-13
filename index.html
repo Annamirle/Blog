@@ -1345,4 +1345,122 @@
       const name = input.value.trim();
       if (!name) return;
 
-      const { error } = await sb.from('categories').insert([{ name
+      const { error } = await sb.from('categories').insert([{ name }]);
+      if (!error) {
+        input.value = '';
+        await loadCategories();
+        renderAdminCategories();
+      }
+    }
+
+    async function deleteCategory(catId) {
+      if (!confirm('Kategorie löschen? Sie wird automatisch aus allen bestehenden Rezepten entfernt.')) return;
+
+      const affectedRecipes = recipes.filter(r => Array.isArray(r.category_ids) && r.category_ids.includes(catId));
+      for (const rec of affectedRecipes) {
+        const cleanedIds = rec.category_ids.filter(id => id !== catId);
+        await sb.from('recipes').update({ category_ids: cleanedIds }).eq('id', rec.id);
+      }
+
+      await sb.from('categories').delete().eq('id', catId);
+
+      if (activeCategoryId === catId) activeCategoryId = 'all';
+      await loadCategories();
+      await loadRecipes();
+      renderAdminCategories();
+    }
+
+    function addTipEditorRow(title = '', text = '') {
+      const container = document.getElementById('adminTipsList');
+      const div = document.createElement('div');
+      div.className = 'p-3 rounded-xl bg-[#FBF8F3] border border-[#DCCFC0] space-y-2 tip-editor-row';
+      div.innerHTML = `
+        <div class="flex gap-2">
+          <input type="text" placeholder="Tipp-Überschrift" value="${escapeHtml(title)}" class="tip-title flex-1 px-3 py-1.5 rounded-lg bg-white border border-[#DCCFC0] text-xs font-semibold" />
+          <button type="button" onclick="this.closest('.tip-editor-row').remove()" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-bold">✕</button>
+        </div>
+        <textarea rows="2" placeholder="Beschreibung des Back-Tipps" class="tip-text w-full px-3 py-1.5 rounded-lg bg-white border border-[#DCCFC0] text-xs">${escapeHtml(text)}</textarea>
+      `;
+      container.appendChild(div);
+    }
+
+    async function saveSiteSettings() {
+      const btn = document.getElementById('saveSettingsBtn');
+      btn.disabled = true;
+      btn.textContent = 'Speichere...';
+
+      try {
+        let logoUrl = document.getElementById('editLogoUrl').value;
+        const logoInput = document.getElementById('logoFileInput');
+        if (logoInput.files && logoInput.files[0]) {
+          const file = logoInput.files[0];
+          const ext = file.name.split('.').pop();
+          const fileName = `logo-${Date.now()}.${ext}`;
+          const { error: uploadError } = await sb.storage.from('rezept-bilder').upload(fileName, file);
+          if (uploadError) throw uploadError;
+
+          const { data: urlData } = sb.storage.from('rezept-bilder').getPublicUrl(fileName);
+          logoUrl = urlData.publicUrl;
+        }
+
+        const chosenColors = {};
+        Object.keys(DEFAULT_COLORS).forEach(key => {
+          const el = document.getElementById(`color_${key}`);
+          chosenColors[key] = el ? el.value : DEFAULT_COLORS[key];
+        });
+
+        const tipRows = Array.from(document.querySelectorAll('.tip-editor-row')).map(row => ({
+          title: row.querySelector('.tip-title').value.trim(),
+          text: row.querySelector('.tip-text').value.trim()
+        })).filter(t => t.title || t.text);
+
+        const featuredVal = document.getElementById('featuredRecipeSelect').value;
+
+        const updated = {
+          site_title: document.getElementById('editSiteTitle').value.trim() || 'Backlust & Ofenglück',
+          site_subtitle: document.getElementById('editSiteSubtitle').value.trim(),
+          logo_url: logoUrl,
+          theme_colors: chosenColors,
+          featured_recipe_id: featuredVal || null,
+          tips_title: document.getElementById('editTipsTitle').value.trim(),
+          tips: tipRows,
+          about_title: document.getElementById('editAboutTitle').value.trim(),
+          about_text: document.getElementById('editAboutText').value.trim(),
+          footer_short_info: document.getElementById('editFooterShortInfo').value.trim(),
+          imprint_text: document.getElementById('editImprintText').value.trim(),
+          updated_at: new Date().toISOString()
+        };
+
+        const { error } = await sb.from('site_settings').update(updated).eq('id', 1);
+        if (error) throw error;
+
+        siteSettings = { ...siteSettings, ...updated };
+        applyThemeColors(siteSettings.theme_colors);
+        renderSiteContent();
+        renderFeaturedRecipe();
+        previousColors = {};
+        closeModal('adminDashboardModal');
+      } catch (err) {
+        alert('Fehler beim Speichern: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Alle Einstellungen speichern';
+      }
+    }
+
+    // =========================================================================
+    // HILFSFUNKTIONEN
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
