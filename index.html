@@ -236,7 +236,6 @@
       <div class="relative bg-[#F4EDE2]">
         <img id="detailImage" src="" alt="" class="w-full h-64 sm:h-80 object-cover hidden" />
 
-        <!-- Galerie-Pfeile (nur sichtbar bei > 1 Bild) -->
         <button id="detailPrevImgBtn" onclick="stepDetailImage(-1)" class="hidden absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#2E231D] font-bold shadow flex items-center justify-center">
           ‹
         </button>
@@ -249,7 +248,6 @@
         </button>
       </div>
 
-      <!-- Miniatur-Vorschau bei mehreren Bildern -->
       <div id="detailThumbnails" class="hidden flex gap-2 px-6 pt-4 overflow-x-auto"></div>
 
       <div class="p-6 sm:p-8">
@@ -263,7 +261,6 @@
           <div><span class="block text-[#8C776B]">Temperatur</span><strong id="detailTemp"></strong></div>
         </div>
 
-        <!-- Portionsrechner -->
         <div class="flex items-center justify-between bg-white border border-[#E6DCD0] rounded-2xl px-4 py-3 mb-6">
           <span class="text-sm font-semibold">Menge anpassen:</span>
           <div class="flex items-center gap-3">
@@ -315,7 +312,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: Rezept erstellen / bearbeiten (mit Mehrfach-Foto-Upload) -->
+  <!-- MODAL 3: Rezept erstellen / bearbeiten -->
   <div id="recipeFormModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-[#FBF8F3] text-[#2E231D] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-[#E6DCD0]">
       <div class="flex justify-between items-center mb-5">
@@ -336,13 +333,11 @@
           <input type="text" id="recSubtitle" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
         </div>
 
-        <!-- Mehrfachauswahl Kategorien -->
         <div>
           <label class="block text-xs font-semibold mb-1.5">Kategorien (Mehrfachauswahl möglich)</label>
           <div id="recCategoryCheckboxes" class="flex flex-wrap gap-2 bg-white p-3 rounded-xl border border-[#DCCFC0]"></div>
         </div>
 
-        <!-- Mehrfach-Foto-Upload -->
         <div>
           <label class="block text-xs font-semibold mb-1">Eigene Fotos hochladen (Mehrfachauswahl möglich)</label>
           <input type="file" id="recImageFiles" accept="image/*" multiple onchange="previewSelectedImages(event)" class="w-full text-xs text-[#6B574C] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#F4EDE2] file:text-[#2E231D] hover:file:bg-[#E6DCD0]" />
@@ -393,7 +388,7 @@
     <div class="bg-[#FBF8F3] text-[#2E231D] rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-[#E6DCD0]">
       <div class="flex justify-between items-center mb-6">
         <h2 class="font-serif-display text-3xl font-bold">Admin-Zentrale</h2>
-        <button onclick="closeModal('adminDashboardModal')" class="text-[#6B574C] hover:text-[#2E231D]">✕</button>
+        <button type="button" onclick="cancelAdminDashboard()" class="text-[#6B574C] hover:text-[#2E231D]">✕</button>
       </div>
 
       <div class="space-y-8">
@@ -420,60 +415,19 @@
           </div>
         </div>
 
-        <!-- 2. Farbpalette für alle Module -->
+        <!-- 2. Farbpalette für alle Module (ohne Live-Änderung vor Speichern + Vorherige Farbe + Abbrechen) -->
         <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
           <div class="flex items-center justify-between mb-3">
             <div>
               <h3 class="font-serif-display text-2xl font-bold">Farbpalette</h3>
-              <p class="text-xs text-[#6B574C]">Wähle für jeden Bereich der Website deine Wunschfarbe.</p>
+              <p class="text-xs text-[#6B574C]">Änderungen wirken erst nach Klick auf „Alle Einstellungen speichern“.</p>
             </div>
             <button type="button" onclick="resetThemeColors()" class="px-3 py-1.5 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] text-xs font-semibold">
               Standardfarben
             </button>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#FBF8F3] border border-[#E6DCD0]">
-              <span>Seitenhintergrund</span>
-              <input type="color" id="color_bg_page" oninput="previewColors()" class="w-8 h-8 rounded cursor-pointer border-0" />
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#FBF8F3] border border-[#E6DCD0]">
-              <span>Kopfbereich (Header)</span>
-              <input type="color" id="color_bg_header" oninput="previewColors()" class="w-8 h-8 rounded cursor-pointer border-0" />
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#FBF8F3] border border-[#E6DCD0]">
-              <span>Rezept des Monats</span>
-              <input type="color" id="color_bg_featured" oninput="previewColors()" class="w-8 h-8 rounded cursor-pointer border-0" />
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#FBF8F3] border border-[#E6DCD0]">
-              <span>Rezeptkarten</span>
-              <input type="color" id="color_bg_card" oninput="previewColors()" class="w-8 h-8 rounded cursor-pointer border-0" />
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#FBF8F3] border border-[#E6DCD0]">
-              <span>Back-Tipps Bereich</span>
-              <input type="color" id="color_bg_tips" oninput="previewColors()" class="w-8 h-8 rounded cursor-pointer border-0" />
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#FBF8F3] border border-[#E6DCD0]">
-              <span>Fußbereich (Footer)</span>
-              <input type="color" id="color_bg_footer" oninput="previewColors()" class="w-8 h-8 rounded cursor-pointer border-0" />
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#FBF8F3] border border-[#E6DCD0]">
-              <span>Akzent & Buttons</span>
-              <input type="color" id="color_primary" oninput="previewColors()" class="w-8 h-8 rounded cursor-pointer border-0" />
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#FBF8F3] border border-[#E6DCD0]">
-              <span>Haupttextfarbe</span>
-              <input type="color" id="color_text_main" oninput="previewColors()" class="w-8 h-8 rounded cursor-pointer border-0" />
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#FBF8F3] border border-[#E6DCD0]">
-              <span>Nebentextfarbe</span>
-              <input type="color" id="color_text_muted" oninput="previewColors()" class="w-8 h-8 rounded cursor-pointer border-0" />
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#FBF8F3] border border-[#E6DCD0]">
-              <span>Footer-Textfarbe</span>
-              <input type="color" id="color_text_footer" oninput="previewColors()" class="w-8 h-8 rounded cursor-pointer border-0" />
-            </label>
-          </div>
+          <div id="colorPaletteGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
         </div>
 
         <!-- 3. Kategorien verwalten -->
@@ -527,9 +481,14 @@
           <textarea id="editImprintText" rows="5" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm"></textarea>
         </div>
 
-        <button onclick="saveSiteSettings()" id="saveSettingsBtn" class="w-full py-3 rounded-full bg-[#C86D51] hover:bg-[#A9553C] text-white text-sm font-semibold shadow-sm transition">
-          Alle Einstellungen speichern
-        </button>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button type="button" onclick="cancelAdminDashboard()" class="sm:w-1/3 py-3 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] text-[#2E231D] text-sm font-semibold transition">
+            Abbrechen
+          </button>
+          <button type="button" onclick="saveSiteSettings()" id="saveSettingsBtn" class="sm:w-2/3 py-3 rounded-full bg-[#C86D51] hover:bg-[#A9553C] text-white text-sm font-semibold shadow-sm transition">
+            Alle Einstellungen speichern
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -555,6 +514,19 @@
       text_footer: '#E6DCD0'
     };
 
+    const COLOR_LABELS = {
+      bg_page: 'Seitenhintergrund',
+      bg_header: 'Kopfbereich (Header)',
+      bg_featured: 'Rezept des Monats',
+      bg_card: 'Rezeptkarten',
+      bg_tips: 'Back-Tipps Bereich',
+      bg_footer: 'Fußbereich (Footer)',
+      primary: 'Akzent & Buttons',
+      text_main: 'Haupttextfarbe',
+      text_muted: 'Nebentextfarbe',
+      text_footer: 'Footer-Textfarbe'
+    };
+
     // =========================================================================
     // ZUSTAND (STATE)
     // =========================================================================
@@ -578,6 +550,10 @@
     let currentDetailRecipe = null;
     let currentDetailImageIndex = 0;
     let currentServings = 1;
+
+    // Merkt sich pro Farbschlüssel die jeweils davor gesetzte Farbe (nur im Dialog)
+    let previousColors = {};
+    let activeColorSnapshot = {};
 
     // Für Mehrfach-Foto-Upload im Formular
     let existingFormImages = [];
@@ -711,7 +687,6 @@
       document.getElementById('headerSiteSubtitle').textContent = subtitle;
       document.getElementById('footerBrandTitle').textContent = title;
 
-      // Logo (Bild oder Anfangsbuchstabe)
       const logoImg = document.getElementById('headerLogoImg');
       const logoFallback = document.getElementById('headerLogoFallback');
       if (siteSettings.logo_url) {
@@ -882,7 +857,6 @@
                   ${renderReactionButtons(rec)}
                 </div>
 
-                <!-- Admin-Buttons direkt auf der Rezeptkarte (statt "Rezept ->") -->
                 ${isAdmin ? `
                   <div class="flex items-center gap-1.5">
                     <button onclick="openEditRecipeById('${rec.id}')" class="px-2.5 py-1 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] text-[#2E231D] text-[11px] font-semibold">
@@ -1215,7 +1189,7 @@
     }
 
     // =========================================================================
-    // ADMIN-ZENTRALE
+    // ADMIN-ZENTRALE & FARBPALETTE (OHNE LIVE-VORSCHAU, MIT LETZTER FARBE)
     // =========================================================================
     function openAdminDashboard() {
       document.getElementById('editSiteTitle').value = siteSettings.site_title || 'Backlust & Ofenglück';
@@ -1223,12 +1197,10 @@
       document.getElementById('editLogoUrl').value = siteSettings.logo_url || '';
       document.getElementById('logoFileInput').value = '';
 
-      // Farb-Inputs füllen
-      const c = { ...DEFAULT_COLORS, ...(siteSettings.theme_colors || {}) };
-      Object.keys(DEFAULT_COLORS).forEach(key => {
-        const el = document.getElementById(`color_${key}`);
-        if (el) el.value = c[key];
-      });
+      const savedColors = { ...DEFAULT_COLORS, ...(siteSettings.theme_colors || {}) };
+      activeColorSnapshot = { ...savedColors };
+      previousColors = {};
+      renderColorPaletteGrid(savedColors);
 
       renderAdminCategories();
 
@@ -1250,21 +1222,106 @@
       openModal('adminDashboardModal');
     }
 
-    function previewColors() {
-      const currentColors = {};
-      Object.keys(DEFAULT_COLORS).forEach(key => {
-        const el = document.getElementById(`color_${key}`);
-        currentColors[key] = el ? el.value : DEFAULT_COLORS[key];
-      });
-      applyThemeColors(currentColors);
+    function renderColorPaletteGrid(colors) {
+      const grid = document.getElementById('colorPaletteGrid');
+      grid.innerHTML = Object.keys(DEFAULT_COLORS).map(key => {
+        const val = colors[key] || DEFAULT_COLORS[key];
+        const prevVal = previousColors[key];
+        const hasPrev = Boolean(prevVal && prevVal.toLowerCase() !== val.toLowerCase());
+
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FBF8F3] border border-[#E6DCD0]">
+            <span class="font-medium truncate">${escapeHtml(COLOR_LABELS[key] || key)}</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="revertToPreviousColor('${key}')"
+                ${hasPrev ? '' : 'disabled'}
+                title="${hasPrev ? `Zurück zu ${prevVal}` : 'Keine vorherige Farbe vorhanden'}"
+                class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${
+                  hasPrev
+                    ? 'bg-white hover:bg-[#F4EDE2] text-[#2E231D] border-[#DCCFC0] cursor-pointer'
+                    : 'bg-black/5 text-black/30 border-transparent cursor-not-allowed'
+                }"
+              >
+                ↺ Letzte
+              </button>
+              <input
+                type="color"
+                id="color_${key}"
+                value="${escapeHtml(val)}"
+                onchange="handleColorChange('${key}', this.value)"
+                class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent"
+              />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleColorChange(key, newVal) {
+      const oldVal = activeColorSnapshot[key];
+      if (oldVal && oldVal.toLowerCase() !== newVal.toLowerCase()) {
+        previousColors[key] = oldVal;
+      }
+      activeColorSnapshot[key] = newVal;
+      // Bewusst KEIN applyThemeColors() hier – die Website ändert sich erst beim Speichern
+      updatePrevButtonState(key);
+    }
+
+    function revertToPreviousColor(key) {
+      const prevVal = previousColors[key];
+      if (!prevVal) return;
+      const currentVal = activeColorSnapshot[key];
+      const input = document.getElementById(`color_${key}`);
+      if (input) input.value = prevVal;
+      activeColorSnapshot[key] = prevVal;
+      previousColors[key] = currentVal;
+      updatePrevButtonState(key);
+    }
+
+    function updatePrevButtonState(key) {
+      const grid = document.getElementById('colorPaletteGrid');
+      const input = document.getElementById(`color_${key}`);
+      if (!grid || !input) return;
+      const row = input.closest('div.flex.items-center.justify-between');
+      if (!row) return;
+      const btn = row.querySelector('button');
+      if (!btn) return;
+
+      const curVal = (activeColorSnapshot[key] || '').toLowerCase();
+      const prevVal = previousColors[key];
+      const hasPrev = Boolean(prevVal && prevVal.toLowerCase() !== curVal);
+
+      btn.disabled = !hasPrev;
+      btn.title = hasPrev ? `Zurück zu ${prevVal}` : 'Keine vorherige Farbe vorhanden';
+      btn.className = `px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${
+        hasPrev
+          ? 'bg-white hover:bg-[#F4EDE2] text-[#2E231D] border-[#DCCFC0] cursor-pointer'
+          : 'bg-black/5 text-black/30 border-transparent cursor-not-allowed'
+      }`;
     }
 
     function resetThemeColors() {
       Object.keys(DEFAULT_COLORS).forEach(key => {
-        const el = document.getElementById(`color_${key}`);
-        if (el) el.value = DEFAULT_COLORS[key];
+        const currentVal = activeColorSnapshot[key];
+        const defaultVal = DEFAULT_COLORS[key];
+        if (currentVal && currentVal.toLowerCase() !== defaultVal.toLowerCase()) {
+          previousColors[key] = currentVal;
+        }
+        activeColorSnapshot[key] = defaultVal;
+        const input = document.getElementById(`color_${key}`);
+        if (input) input.value = defaultVal;
+        updatePrevButtonState(key);
       });
-      applyThemeColors(DEFAULT_COLORS);
+    }
+
+    function cancelAdminDashboard() {
+      // Stellt sicher, dass das aktuelle Theme unverändert bleibt und verwerfen alle Entwürfe
+      applyThemeColors(siteSettings.theme_colors);
+      previousColors = {};
+      activeColorSnapshot = {};
+      closeModal('adminDashboardModal');
     }
 
     function clearLogoImage() {
@@ -1288,121 +1345,4 @@
       const name = input.value.trim();
       if (!name) return;
 
-      const { error } = await sb.from('categories').insert([{ name }]);
-      if (!error) {
-        input.value = '';
-        await loadCategories();
-        renderAdminCategories();
-      }
-    }
-
-    async function deleteCategory(catId) {
-      if (!confirm('Kategorie löschen? Sie wird automatisch aus allen bestehenden Rezepten entfernt.')) return;
-
-      const affectedRecipes = recipes.filter(r => Array.isArray(r.category_ids) && r.category_ids.includes(catId));
-      for (const rec of affectedRecipes) {
-        const cleanedIds = rec.category_ids.filter(id => id !== catId);
-        await sb.from('recipes').update({ category_ids: cleanedIds }).eq('id', rec.id);
-      }
-
-      await sb.from('categories').delete().eq('id', catId);
-
-      if (activeCategoryId === catId) activeCategoryId = 'all';
-      await loadCategories();
-      await loadRecipes();
-      renderAdminCategories();
-    }
-
-    function addTipEditorRow(title = '', text = '') {
-      const container = document.getElementById('adminTipsList');
-      const div = document.createElement('div');
-      div.className = 'p-3 rounded-xl bg-[#FBF8F3] border border-[#DCCFC0] space-y-2 tip-editor-row';
-      div.innerHTML = `
-        <div class="flex gap-2">
-          <input type="text" placeholder="Tipp-Überschrift" value="${escapeHtml(title)}" class="tip-title flex-1 px-3 py-1.5 rounded-lg bg-white border border-[#DCCFC0] text-xs font-semibold" />
-          <button type="button" onclick="this.closest('.tip-editor-row').remove()" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-bold">✕</button>
-        </div>
-        <textarea rows="2" placeholder="Beschreibung des Back-Tipps" class="tip-text w-full px-3 py-1.5 rounded-lg bg-white border border-[#DCCFC0] text-xs">${escapeHtml(text)}</textarea>
-      `;
-      container.appendChild(div);
-    }
-
-    async function saveSiteSettings() {
-      const btn = document.getElementById('saveSettingsBtn');
-      btn.disabled = true;
-      btn.textContent = 'Speichere...';
-
-      try {
-        let logoUrl = document.getElementById('editLogoUrl').value;
-        const logoInput = document.getElementById('logoFileInput');
-        if (logoInput.files && logoInput.files[0]) {
-          const file = logoInput.files[0];
-          const ext = file.name.split('.').pop();
-          const fileName = `logo-${Date.now()}.${ext}`;
-          const { error: uploadError } = await sb.storage.from('rezept-bilder').upload(fileName, file);
-          if (uploadError) throw uploadError;
-
-          const { data: urlData } = sb.storage.from('rezept-bilder').getPublicUrl(fileName);
-          logoUrl = urlData.publicUrl;
-        }
-
-        const chosenColors = {};
-        Object.keys(DEFAULT_COLORS).forEach(key => {
-          const el = document.getElementById(`color_${key}`);
-          chosenColors[key] = el ? el.value : DEFAULT_COLORS[key];
-        });
-
-        const tipRows = Array.from(document.querySelectorAll('.tip-editor-row')).map(row => ({
-          title: row.querySelector('.tip-title').value.trim(),
-          text: row.querySelector('.tip-text').value.trim()
-        })).filter(t => t.title || t.text);
-
-        const featuredVal = document.getElementById('featuredRecipeSelect').value;
-
-        const updated = {
-          site_title: document.getElementById('editSiteTitle').value.trim() || 'Backlust & Ofenglück',
-          site_subtitle: document.getElementById('editSiteSubtitle').value.trim(),
-          logo_url: logoUrl,
-          theme_colors: chosenColors,
-          featured_recipe_id: featuredVal || null,
-          tips_title: document.getElementById('editTipsTitle').value.trim(),
-          tips: tipRows,
-          about_title: document.getElementById('editAboutTitle').value.trim(),
-          about_text: document.getElementById('editAboutText').value.trim(),
-          footer_short_info: document.getElementById('editFooterShortInfo').value.trim(),
-          imprint_text: document.getElementById('editImprintText').value.trim(),
-          updated_at: new Date().toISOString()
-        };
-
-        const { error } = await sb.from('site_settings').update(updated).eq('id', 1);
-        if (error) throw error;
-
-        siteSettings = { ...siteSettings, ...updated };
-        applyThemeColors(siteSettings.theme_colors);
-        renderSiteContent();
-        renderFeaturedRecipe();
-        closeModal('adminDashboardModal');
-      } catch (err) {
-        alert('Fehler beim Speichern: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Alle Einstellungen speichern';
-      }
-    }
-
-    // =========================================================================
-    // HILFSFUNKTIONEN
-    // =========================================================================
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    initApp();
-  </script>
-</body>
-</html>
+      const { error } = await sb.from('categories').insert([{ name
