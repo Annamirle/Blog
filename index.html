@@ -415,12 +415,12 @@
           </div>
         </div>
 
-        <!-- 2. Farbpalette für alle Module (ohne Live-Änderung vor Speichern + Vorherige Farbe + Abbrechen) -->
+        <!-- 2. Farbpalette für alle Module -->
         <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
           <div class="flex items-center justify-between mb-3">
             <div>
               <h3 class="font-serif-display text-2xl font-bold">Farbpalette</h3>
-              <p class="text-xs text-[#6B574C]">Änderungen wirken erst nach Klick auf „Alle Einstellungen speichern“.</p>
+              <p class="text-xs text-[#6B574C]">Wird erst beim Speichern übernommen. „Letzte“ stellt die zuletzt gespeicherte Farbe her.</p>
             </div>
             <button type="button" onclick="resetThemeColors()" class="px-3 py-1.5 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] text-xs font-semibold">
               Standardfarben
@@ -538,6 +538,7 @@
       site_subtitle: 'Hausgemachte Rezepte aus meiner Backstube',
       logo_url: '',
       theme_colors: { ...DEFAULT_COLORS },
+      last_saved_colors: {},
       featured_recipe_id: null,
       about_title: 'Über mich & meine Backstube',
       about_text: '',
@@ -551,9 +552,8 @@
     let currentDetailImageIndex = 0;
     let currentServings = 1;
 
-    // Merkt sich pro Farbschlüssel die jeweils davor gesetzte Farbe (nur im Dialog)
-    let previousColors = {};
-    let activeColorSnapshot = {};
+    // Enthält ausschließlich die beim letzten Speichervorgang davor gespeicherten Farben
+    let persistedLastColors = {};
 
     // Für Mehrfach-Foto-Upload im Formular
     let existingFormImages = [];
@@ -632,8 +632,10 @@
         siteSettings = {
           ...siteSettings,
           ...data,
-          theme_colors: { ...DEFAULT_COLORS, ...(data.theme_colors || {}) }
+          theme_colors: { ...DEFAULT_COLORS, ...(data.theme_colors || {}) },
+          last_saved_colors: { ...(data.last_saved_colors || {}) }
         };
+        persistedLastColors = { ...siteSettings.last_saved_colors };
         applyThemeColors(siteSettings.theme_colors);
         renderSiteContent();
       }
@@ -1189,7 +1191,7 @@
     }
 
     // =========================================================================
-    // ADMIN-ZENTRALE & FARBPALETTE (OHNE LIVE-VORSCHAU, MIT LETZTER FARBE)
+    // ADMIN-ZENTRALE & FARBPALETTE (NUR ZULETZT GESPEICHERTE FARBE VIA "LETZTE")
     // =========================================================================
     function openAdminDashboard() {
       document.getElementById('editSiteTitle').value = siteSettings.site_title || 'Backlust & Ofenglück';
@@ -1198,8 +1200,7 @@
       document.getElementById('logoFileInput').value = '';
 
       const savedColors = { ...DEFAULT_COLORS, ...(siteSettings.theme_colors || {}) };
-      activeColorSnapshot = { ...savedColors };
-      previousColors = {};
+      persistedLastColors = { ...(siteSettings.last_saved_colors || {}) };
       renderColorPaletteGrid(savedColors);
 
       renderAdminCategories();
@@ -1226,8 +1227,8 @@
       const grid = document.getElementById('colorPaletteGrid');
       grid.innerHTML = Object.keys(DEFAULT_COLORS).map(key => {
         const val = colors[key] || DEFAULT_COLORS[key];
-        const prevVal = previousColors[key];
-        const hasPrev = Boolean(prevVal && prevVal.toLowerCase() !== val.toLowerCase());
+        const lastSavedVal = persistedLastColors[key];
+        const hasLastSaved = Boolean(lastSavedVal && lastSavedVal.toLowerCase() !== val.toLowerCase());
 
         return `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FBF8F3] border border-[#E6DCD0]">
@@ -1235,11 +1236,12 @@
             <div class="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onclick="revertToPreviousColor('${key}')"
-                ${hasPrev ? '' : 'disabled'}
-                title="${hasPrev ? `Zurück zu ${prevVal}` : 'Keine vorherige Farbe vorhanden'}"
+                id="lastColorBtn_${key}"
+                onclick="loadLastSavedColor('${key}')"
+                ${hasLastSaved ? '' : 'disabled'}
+                title="${hasLastSaved ? `Zuletzt gespeicherte Farbe laden (${lastSavedVal})` : 'Keine abweichende zuletzt gespeicherte Farbe'}"
                 class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${
-                  hasPrev
+                  hasLastSaved
                     ? 'bg-white hover:bg-[#F4EDE2] text-[#2E231D] border-[#DCCFC0] cursor-pointer'
                     : 'bg-black/5 text-black/30 border-transparent cursor-not-allowed'
                 }"
@@ -1250,7 +1252,7 @@
                 type="color"
                 id="color_${key}"
                 value="${escapeHtml(val)}"
-                onchange="handleColorChange('${key}', this.value)"
+                onchange="syncLastSavedButton('${key}')"
                 class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent"
               />
             </div>
@@ -1259,68 +1261,48 @@
       }).join('');
     }
 
-    function handleColorChange(key, newVal) {
-      const oldVal = activeColorSnapshot[key];
-      if (oldVal && oldVal.toLowerCase() !== newVal.toLowerCase()) {
-        previousColors[key] = oldVal;
-      }
-      activeColorSnapshot[key] = newVal;
-      // Bewusst KEIN applyThemeColors() hier – die Website ändert sich erst beim Speichern
-      updatePrevButtonState(key);
-    }
-
-    function revertToPreviousColor(key) {
-      const prevVal = previousColors[key];
-      if (!prevVal) return;
-      const currentVal = activeColorSnapshot[key];
+    function syncLastSavedButton(key) {
       const input = document.getElementById(`color_${key}`);
-      if (input) input.value = prevVal;
-      activeColorSnapshot[key] = prevVal;
-      previousColors[key] = currentVal;
-      updatePrevButtonState(key);
-    }
+      const btn = document.getElementById(`lastColorBtn_${key}`);
+      if (!input || !btn) return;
 
-    function updatePrevButtonState(key) {
-      const grid = document.getElementById('colorPaletteGrid');
-      const input = document.getElementById(`color_${key}`);
-      if (!grid || !input) return;
-      const row = input.closest('div.flex.items-center.justify-between');
-      if (!row) return;
-      const btn = row.querySelector('button');
-      if (!btn) return;
+      const curVal = (input.value || '').toLowerCase();
+      const lastSavedVal = persistedLastColors[key];
+      const hasLastSaved = Boolean(lastSavedVal && lastSavedVal.toLowerCase() !== curVal);
 
-      const curVal = (activeColorSnapshot[key] || '').toLowerCase();
-      const prevVal = previousColors[key];
-      const hasPrev = Boolean(prevVal && prevVal.toLowerCase() !== curVal);
-
-      btn.disabled = !hasPrev;
-      btn.title = hasPrev ? `Zurück zu ${prevVal}` : 'Keine vorherige Farbe vorhanden';
+      btn.disabled = !hasLastSaved;
+      btn.title = hasLastSaved
+        ? `Zuletzt gespeicherte Farbe laden (${lastSavedVal})`
+        : 'Keine abweichende zuletzt gespeicherte Farbe';
       btn.className = `px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${
-        hasPrev
+        hasLastSaved
           ? 'bg-white hover:bg-[#F4EDE2] text-[#2E231D] border-[#DCCFC0] cursor-pointer'
           : 'bg-black/5 text-black/30 border-transparent cursor-not-allowed'
       }`;
     }
 
+    function loadLastSavedColor(key) {
+      const lastSavedVal = persistedLastColors[key];
+      if (!lastSavedVal) return;
+      const input = document.getElementById(`color_${key}`);
+      if (input) {
+        input.value = lastSavedVal;
+      }
+      syncLastSavedButton(key);
+    }
+
     function resetThemeColors() {
       Object.keys(DEFAULT_COLORS).forEach(key => {
-        const currentVal = activeColorSnapshot[key];
-        const defaultVal = DEFAULT_COLORS[key];
-        if (currentVal && currentVal.toLowerCase() !== defaultVal.toLowerCase()) {
-          previousColors[key] = currentVal;
-        }
-        activeColorSnapshot[key] = defaultVal;
         const input = document.getElementById(`color_${key}`);
-        if (input) input.value = defaultVal;
-        updatePrevButtonState(key);
+        if (input) {
+          input.value = DEFAULT_COLORS[key];
+        }
+        syncLastSavedButton(key);
       });
     }
 
     function cancelAdminDashboard() {
-      // Stellt sicher, dass das aktuelle Theme unverändert bleibt und verwerfen alle Entwürfe
       applyThemeColors(siteSettings.theme_colors);
-      previousColors = {};
-      activeColorSnapshot = {};
       closeModal('adminDashboardModal');
     }
 
@@ -1403,10 +1385,19 @@
           logoUrl = urlData.publicUrl;
         }
 
+        const previousSaved = { ...DEFAULT_COLORS, ...(siteSettings.theme_colors || {}) };
         const chosenColors = {};
+        const nextLastSaved = { ...(siteSettings.last_saved_colors || {}) };
+
         Object.keys(DEFAULT_COLORS).forEach(key => {
           const el = document.getElementById(`color_${key}`);
-          chosenColors[key] = el ? el.value : DEFAULT_COLORS[key];
+          const newVal = el ? el.value : DEFAULT_COLORS[key];
+          chosenColors[key] = newVal;
+
+          // Nur wenn sich die Farbe gegenüber dem vorherigen Speicherstand ändert, wird der alte Wert als "letzte gespeicherte Farbe" gemerkt
+          if (previousSaved[key] && previousSaved[key].toLowerCase() !== newVal.toLowerCase()) {
+            nextLastSaved[key] = previousSaved[key];
+          }
         });
 
         const tipRows = Array.from(document.querySelectorAll('.tip-editor-row')).map(row => ({
@@ -1421,6 +1412,7 @@
           site_subtitle: document.getElementById('editSiteSubtitle').value.trim(),
           logo_url: logoUrl,
           theme_colors: chosenColors,
+          last_saved_colors: nextLastSaved,
           featured_recipe_id: featuredVal || null,
           tips_title: document.getElementById('editTipsTitle').value.trim(),
           tips: tipRows,
@@ -1431,14 +1423,20 @@
           updated_at: new Date().toISOString()
         };
 
-        const { error } = await sb.from('site_settings').update(updated).eq('id', 1);
+        let { error } = await sb.from('site_settings').update(updated).eq('id', 1);
+        if (error && String(error.message || '').includes('last_saved_colors')) {
+          const fallbackUpdated = { ...updated };
+          delete fallbackUpdated.last_saved_colors;
+          const retry = await sb.from('site_settings').update(fallbackUpdated).eq('id', 1);
+          error = retry.error;
+        }
         if (error) throw error;
 
         siteSettings = { ...siteSettings, ...updated };
+        persistedLastColors = { ...nextLastSaved };
         applyThemeColors(siteSettings.theme_colors);
         renderSiteContent();
         renderFeaturedRecipe();
-        previousColors = {};
         closeModal('adminDashboardModal');
       } catch (err) {
         alert('Fehler beim Speichern: ' + err.message);
