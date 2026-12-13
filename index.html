@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Backlust & Ofenglück – Mein persönlicher Backblog</title>
+  <title>Backlust &amp; Ofenglück – Mein persönlicher Backblog</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-page: #FBF8F3;
@@ -22,27 +22,137 @@
       --text-muted: #6B574C;
       --text-footer: #E6DCD0;
     }
+
+    html {
+      scroll-padding-top: 6rem;
+    }
+
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: var(--bg-page);
       color: var(--text-main);
+      position: relative;
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* Subtile Papier-/Mehl-Textur für haptischen Backbuch-Charakter */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    header, main, footer {
+      position: relative;
+      z-index: 2;
+    }
+
     h1, h2, h3, h4, .font-serif-display {
       font-family: 'Cormorant Garamond', serif;
     }
-    .modal-backdrop {
-      background-color: rgba(46, 35, 29, 0.55);
-      backdrop-filter: blur(4px);
+
+    .font-handwriting {
+      font-family: 'Caveat', cursive;
     }
-    .theme-header { background-color: var(--bg-header); }
+
+    .modal-backdrop {
+      background-color: rgba(46, 35, 29, 0.58);
+      backdrop-filter: blur(6px);
+    }
+
+    /* Dynamische Theme-Klassen (kompatibel mit Admin-Farbpalette) */
+    .theme-header {
+      background-color: var(--bg-header);
+      background-color: color-mix(in srgb, var(--bg-header) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
     .theme-featured { background-color: var(--bg-featured); }
     .theme-card { background-color: var(--bg-card); }
     .theme-tips { background-color: var(--bg-tips); }
     .theme-footer { background-color: var(--bg-footer); color: var(--text-footer); }
     .theme-primary-bg { background-color: var(--primary); }
     .theme-primary-text { color: var(--primary); }
+    .theme-primary-border { border-color: var(--primary); }
     .theme-text-main { color: var(--text-main); }
     .theme-text-muted { color: var(--text-muted); }
+
+    /* Warme Editorial-Schatten & feine Rahmen */
+    .editorial-shadow {
+      box-shadow:
+        0 14px 36px -14px rgba(46, 35, 29, 0.12),
+        0 2px 8px -2px rgba(46, 35, 29, 0.05);
+    }
+    .editorial-card {
+      border: 1px solid color-mix(in srgb, var(--text-main) 10%, transparent);
+      box-shadow:
+        0 10px 26px -14px rgba(46, 35, 29, 0.11),
+        0 1px 4px rgba(46, 35, 29, 0.04);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+    .editorial-card:hover {
+      transform: translateY(-3px);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+      box-shadow:
+        0 20px 38px -14px rgba(46, 35, 29, 0.16),
+        0 4px 10px -2px rgba(46, 35, 29, 0.06);
+    }
+
+    .editorial-border {
+      border-color: color-mix(in srgb, var(--text-main) 11%, transparent);
+    }
+
+    /* Navigations-Links mit animiertem Unterstrich */
+    .nav-link {
+      position: relative;
+      padding-block: 0.25rem;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1.5px;
+      background-color: var(--primary);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-link:hover {
+      color: var(--text-main);
+    }
+    .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    /* Fokus-Ring in Primärfarbe */
+    .theme-focus:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+    }
+
+    /* Abhakbare Zutaten im Rezept-Detailmodal */
+    .ingredient-item.checked {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+
+    /* Sanfte Lade-Animation */
+    @keyframes pulseWarm {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.9; }
+    }
+    .skeleton-warm {
+      background-color: color-mix(in srgb, var(--text-main) 8%, transparent);
+      animation: pulseWarm 1.8s ease-in-out infinite;
+    }
   </style>
   <script>
     function openModal(id) {
@@ -60,44 +170,102 @@
       if (form) form.reset();
       openModal('loginModal');
     }
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobileNavDrawer');
+      const iconOpen = document.getElementById('mobileMenuIconOpen');
+      const iconClose = document.getElementById('mobileMenuIconClose');
+      if (!drawer) return;
+      const isHidden = drawer.classList.toggle('hidden');
+      if (iconOpen && iconClose) {
+        iconOpen.classList.toggle('hidden', !isHidden);
+        iconClose.classList.toggle('hidden', isHidden);
+      }
+    }
+    function closeMobileMenu() {
+      const drawer = document.getElementById('mobileNavDrawer');
+      const iconOpen = document.getElementById('mobileMenuIconOpen');
+      const iconClose = document.getElementById('mobileMenuIconClose');
+      if (drawer) drawer.classList.add('hidden');
+      if (iconOpen) iconOpen.classList.remove('hidden');
+      if (iconClose) iconClose.classList.add('hidden');
+    }
   </script>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col selection:bg-[#C86D51]/20">
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 theme-header border-b border-black/10 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-      <a href="#top" class="flex items-center gap-3 group">
-        <div id="headerLogoContainer" class="w-11 h-11 rounded-full theme-primary-bg text-white flex items-center justify-center font-serif-display text-2xl font-bold shadow-sm overflow-hidden shrink-0">
+  <header class="sticky top-0 z-30 theme-header border-b editorial-border">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3.5 group min-w-0">
+        <div id="headerLogoContainer" class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full theme-primary-bg text-white flex items-center justify-center font-serif-display text-2xl font-bold shadow-sm overflow-hidden shrink-0 ring-1 ring-black/10 transition-transform duration-300 group-hover:scale-105">
           <img id="headerLogoImg" src="" alt="Logo" class="w-full h-full object-cover hidden" />
-          <span id="headerLogoFallback">B</span>
-        </div>
-        <div>
-          <span id="headerSiteTitle" class="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight theme-text-main block leading-none">
-            Backlust & Ofenglück
+          <span id="headerLogoFallback" class="relative flex items-center justify-center w-full h-full">
+            <span class="absolute inset-1 rounded-full border border-white/35 pointer-events-none"></span>
+            <span class="leading-none pt-0.5">B</span>
           </span>
-          <span id="headerSiteSubtitle" class="text-xs theme-text-muted tracking-wide">
+        </div>
+        <div class="min-w-0">
+          <span id="headerSiteTitle" class="font-serif-display text-2xl sm:text-[1.85rem] font-bold tracking-tight theme-text-main block leading-none truncate">
+            Backlust &amp; Ofenglück
+          </span>
+          <span id="headerSiteSubtitle" class="text-[11px] sm:text-xs theme-text-muted tracking-wide block mt-0.5 truncate">
             Hausgemachte Rezepte aus meiner Backstube
           </span>
         </div>
       </a>
 
-      <nav class="flex items-center gap-5 text-sm font-medium theme-text-muted">
-        <a href="#rezepte" class="hover:opacity-75 transition">Rezepte</a>
-        <a href="#backtipps" class="hover:opacity-75 transition">Back-Tipps</a>
-        <a href="#ueber-mich" class="hover:opacity-75 transition">Über mich</a>
-        <a href="#impressum" class="hover:opacity-75 transition">Impressum</a>
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium theme-text-muted">
+        <a href="#rezepte" class="nav-link">Rezepte</a>
+        <a href="#backtipps" class="nav-link">Back-Tipps</a>
+        <a href="#ueber-mich" class="nav-link">Über mich</a>
+        <a href="#impressum" class="nav-link">Impressum</a>
       </nav>
 
-      <!-- Admin Controls (nur sichtbar nach Login) -->
-      <div id="adminHeaderControls" class="hidden flex items-center gap-2">
-        <button onclick="openAdminDashboard()" class="px-3.5 py-2 rounded-full bg-white/80 hover:bg-white theme-text-main text-xs sm:text-sm font-semibold border border-black/15 transition">
+      <!-- Rechte Aktionen (Admin Desktop + Mobile Menu Button) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Admin Controls (nur sichtbar nach Login) -->
+        <div id="adminHeaderControls" class="hidden items-center gap-2">
+          <button onclick="openAdminDashboard()" class="hidden sm:inline-flex px-3.5 py-2 rounded-full bg-white/85 hover:bg-white theme-text-main text-xs font-semibold border editorial-border shadow-xs transition">
+            Admin-Zentrale
+          </button>
+          <button onclick="openRecipeForm()" class="px-3.5 sm:px-4 py-2 rounded-full theme-primary-bg hover:opacity-90 text-white text-xs font-semibold shadow-sm transition">
+            + Neues Rezept
+          </button>
+          <button onclick="logoutAdmin()" class="hidden sm:inline-flex px-2.5 py-2 rounded-full text-xs theme-text-muted hover:opacity-80 underline">
+            Logout
+          </button>
+        </div>
+
+        <!-- Mobile Burger Button -->
+        <button
+          type="button"
+          id="mobileMenuBtn"
+          onclick="toggleMobileMenu()"
+          aria-label="Navigation öffnen"
+          class="md:hidden w-10 h-10 rounded-full border editorial-border bg-white/70 flex items-center justify-center theme-text-main transition hover:bg-white"
+        >
+          <svg id="mobileMenuIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          <svg id="mobileMenuIconClose" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileNavDrawer" class="hidden md:hidden border-t editorial-border px-4 py-3 space-y-1 bg-white/60 backdrop-blur-md">
+      <a href="#rezepte" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-xl text-sm font-medium theme-text-main hover:bg-black/5">Rezepte</a>
+      <a href="#backtipps" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-xl text-sm font-medium theme-text-main hover:bg-black/5">Back-Tipps</a>
+      <a href="#ueber-mich" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-xl text-sm font-medium theme-text-main hover:bg-black/5">Über mich</a>
+      <a href="#impressum" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-xl text-sm font-medium theme-text-main hover:bg-black/5">Impressum</a>
+      <div id="mobileAdminExtras" class="hidden pt-2 mt-2 border-t editorial-border flex items-center gap-2">
+        <button onclick="closeMobileMenu(); openAdminDashboard()" class="flex-1 py-2 px-3 rounded-xl bg-white border editorial-border text-xs font-semibold theme-text-main">
           Admin-Zentrale
         </button>
-        <button onclick="openRecipeForm()" class="px-4 py-2 rounded-full theme-primary-bg hover:opacity-90 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-          + Neues Rezept
-        </button>
-        <button onclick="logoutAdmin()" class="px-3 py-2 rounded-full text-xs theme-text-muted hover:opacity-80 underline">
+        <button onclick="closeMobileMenu(); logoutAdmin()" class="py-2 px-3 rounded-xl text-xs theme-text-muted underline">
           Logout
         </button>
       </div>
@@ -107,31 +275,43 @@
   <!-- Main Content -->
   <main id="top" class="flex-1">
 
-    <!-- Rezept des Monats -->
-    <section id="featuredSection" class="hidden max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-6">
-      <div class="theme-featured rounded-3xl overflow-hidden border border-black/10 shadow-sm grid md:grid-cols-12">
-        <div onclick="openFeaturedRecipe()" class="cursor-pointer md:col-span-6 relative min-h-[260px] bg-black/5">
-          <img id="featuredImage" src="" alt="" class="w-full h-full object-cover hidden" />
-          <div id="featuredNoImage" class="w-full h-full min-h-[260px] flex flex-col items-center justify-center theme-text-muted p-6 text-center">
-            <span class="text-4xl mb-2">🥐</span>
-            <span class="text-sm font-medium">Noch kein Foto hinterlegt</span>
+    <!-- Rezept des Monats (Editorial Hero) -->
+    <section id="featuredSection" class="hidden max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-6">
+      <div class="theme-featured rounded-[2rem] overflow-hidden border editorial-border editorial-shadow grid md:grid-cols-12">
+        <div onclick="openFeaturedRecipe()" class="cursor-pointer md:col-span-6 relative min-h-[280px] sm:min-h-[360px] bg-black/5 overflow-hidden group">
+          <img id="featuredImage" src="" alt="" class="w-full h-full object-cover hidden transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+          <div id="featuredNoImage" class="w-full h-full min-h-[280px] flex flex-col items-center justify-center theme-text-muted p-8 text-center bg-gradient-to-br from-black/[0.02] to-black/[0.06]">
+            <svg class="w-12 h-12 mb-3 opacity-55 theme-primary-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M12 6.5c-3.5 0-6.5 2-7.5 5 1 1.5 2.5 2.5 4.5 2.5 1.5 0 2.5-.5 3-1 .5.5 1.5 1 3 1 2 0 3.5-1 4.5-2.5-1-3-4-5-7.5-5zM5 14v2.5A2.5 2.5 0 007.5 19h9a2.5 2.5 0 002.5-2.5V14"/>
+            </svg>
+            <span class="font-serif-display text-lg font-semibold">Noch kein Foto hinterlegt</span>
           </div>
-          <span class="absolute top-4 left-4 px-3.5 py-1 rounded-full theme-primary-bg text-white text-xs font-semibold uppercase tracking-wider shadow">
+          <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
+          <span class="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full theme-primary-bg text-white text-[11px] font-semibold uppercase tracking-[0.14em] shadow-md">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
             Rezept des Monats
           </span>
         </div>
-        <div class="md:col-span-6 p-6 sm:p-10 flex flex-col justify-center">
+
+        <div class="md:col-span-6 p-7 sm:p-11 flex flex-col justify-center">
           <div id="featuredCategories" class="flex flex-wrap gap-2 mb-3"></div>
-          <h1 id="featuredTitle" onclick="openFeaturedRecipe()" class="cursor-pointer font-serif-display text-3xl sm:text-4xl font-bold theme-text-main hover:opacity-80 mb-2"></h1>
-          <p id="featuredSubtitle" class="theme-text-muted text-sm sm:text-base mb-5"></p>
-          <div class="flex flex-wrap gap-4 text-xs theme-text-muted mb-6">
-            <span id="featuredPrep"></span>
-            <span id="featuredBake"></span>
-            <span id="featuredTemp"></span>
+          <h1 id="featuredTitle" onclick="openFeaturedRecipe()" class="cursor-pointer font-serif-display text-4xl sm:text-[2.75rem] font-bold theme-text-main hover:opacity-80 transition leading-[1.08] mb-3"></h1>
+          <p id="featuredSubtitle" class="theme-text-muted text-sm sm:text-base leading-relaxed mb-6"></p>
+
+          <div id="featuredMetaRow" class="flex flex-wrap gap-2.5 text-xs theme-text-muted mb-7">
+            <span id="featuredPrep" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/75 border editorial-border font-medium"></span>
+            <span id="featuredBake" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/75 border editorial-border font-medium"></span>
+            <span id="featuredTemp" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/75 border editorial-border font-medium"></span>
           </div>
+
           <div class="flex flex-wrap items-center gap-4">
-            <button id="featuredOpenBtn" class="px-6 py-2.5 rounded-full theme-primary-bg hover:opacity-90 text-white text-sm font-semibold transition">
-              Zum Rezept
+            <button id="featuredOpenBtn" class="group inline-flex items-center gap-2 px-6 py-3 rounded-full theme-primary-bg hover:opacity-95 text-white text-sm font-semibold shadow-sm transition">
+              <span>Zum Rezept</span>
+              <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+              </svg>
             </button>
             <div id="featuredReactions" class="flex items-center gap-2"></div>
           </div>
@@ -140,11 +320,12 @@
     </section>
 
     <!-- Filter & Zutaten-Suche -->
-    <section id="rezepte" class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-4">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <section id="rezepte" class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b editorial-border">
         <div>
-          <h2 class="font-serif-display text-3xl sm:text-4xl font-bold theme-text-main">Alle Rezepte</h2>
-          <p class="text-sm theme-text-muted">Stöbere nach Kategorien oder filtere gezielt nach vorhandenen Zutaten.</p>
+          <span class="text-[11px] uppercase tracking-[0.2em] theme-primary-text font-semibold block mb-1.5">Aus dem Ofen</span>
+          <h2 class="font-serif-display text-3xl sm:text-[2.5rem] font-bold theme-text-main leading-none">Alle Rezepte</h2>
+          <p class="text-sm theme-text-muted mt-2">Stöbere nach Kategorien oder filtere gezielt nach vorhandenen Zutaten.</p>
         </div>
 
         <!-- Suche -->
@@ -152,80 +333,187 @@
           <input
             type="text"
             id="ingredientSearch"
-            placeholder="Suche"
-            oninput="renderRecipes()"
-            class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-black/15 text-sm text-[#2E231D] focus:outline-none"
+            placeholder="Zutat oder Rezept suchen…"
+            oninput="handleSearchInput()"
+            class="w-full pl-10 pr-9 py-2.5 rounded-full bg-white border editorial-border text-sm theme-text-main theme-focus shadow-xs transition"
           />
-          <svg class="w-4 h-4 text-[#8C776B] absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 theme-text-muted opacity-75 absolute left-3.5 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/>
           </svg>
+          <button
+            type="button"
+            id="clearSearchBtn"
+            onclick="clearSearchInput()"
+            aria-label="Suche zurücksetzen"
+            class="hidden absolute right-3 top-2.5 w-5 h-5 rounded-full bg-black/10 hover:bg-black/20 text-xs flex items-center justify-center theme-text-main"
+          >✕</button>
         </div>
       </div>
 
       <!-- Dynamische Kategorie-Pills -->
-      <div id="categoryFilterBar" class="flex flex-wrap gap-2 pb-4"></div>
+      <div id="categoryFilterBar" class="flex flex-wrap gap-2 pt-5 pb-2"></div>
     </section>
 
     <!-- Rezept-Grid -->
-    <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-      <div id="loadingIndicator" class="text-center py-12 theme-text-muted text-sm">
-        Rezepte werden geladen...
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+      <div id="loadingIndicator" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 py-4">
+        <div class="theme-card rounded-3xl overflow-hidden border editorial-border p-4 space-y-4">
+          <div class="h-48 rounded-2xl skeleton-warm"></div>
+          <div class="h-5 w-2/3 rounded-full skeleton-warm"></div>
+          <div class="h-3.5 w-full rounded-full skeleton-warm"></div>
+        </div>
+        <div class="theme-card rounded-3xl overflow-hidden border editorial-border p-4 space-y-4 hidden sm:block">
+          <div class="h-48 rounded-2xl skeleton-warm"></div>
+          <div class="h-5 w-1/2 rounded-full skeleton-warm"></div>
+          <div class="h-3.5 w-5/6 rounded-full skeleton-warm"></div>
+        </div>
+        <div class="theme-card rounded-3xl overflow-hidden border editorial-border p-4 space-y-4 hidden lg:block">
+          <div class="h-48 rounded-2xl skeleton-warm"></div>
+          <div class="h-5 w-3/4 rounded-full skeleton-warm"></div>
+          <div class="h-3.5 w-4/5 rounded-full skeleton-warm"></div>
+        </div>
       </div>
 
-      <div id="emptyState" class="hidden theme-card rounded-3xl border border-black/10 p-12 text-center">
-        <p class="font-serif-display text-2xl font-bold theme-text-main mb-2">Aktuell sind noch keine Rezepte eingestellt</p>
+      <div id="emptyState" class="hidden theme-card rounded-3xl border editorial-border p-12 text-center editorial-shadow">
+        <div class="w-12 h-12 mx-auto mb-4 rounded-full theme-featured flex items-center justify-center theme-primary-text">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+          </svg>
+        </div>
+        <p class="font-serif-display text-2xl font-bold theme-text-main mb-2">Aktuell passen keine Rezepte zu deiner Auswahl</p>
         <p class="text-sm theme-text-muted max-w-md mx-auto">
-          Sobald neue Rezepte aus dem Ofen kommen, erscheinen sie genau hier.
+          Sobald neue Rezepte aus dem Ofen kommen – oder du den Filter anpasst –, erscheinen sie genau hier.
         </p>
       </div>
 
-      <div id="recipeGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <div id="recipeGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"></div>
     </section>
 
     <!-- Back-Tipps -->
-    <section id="backtipps" class="theme-tips border-y border-black/10 py-14">
+    <section id="backtipps" class="theme-tips border-y editorial-border py-16 sm:py-20">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="flex items-center justify-between mb-8">
-          <h2 id="tipsSectionTitle" class="font-serif-display text-3xl sm:text-4xl font-bold theme-text-main">
-            Kleine Helfer & Back-Tipps
-          </h2>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-10">
+          <div>
+            <span class="text-[11px] uppercase tracking-[0.2em] theme-primary-text font-semibold block mb-1.5">Wissen &amp; Kniffe</span>
+            <h2 id="tipsSectionTitle" class="font-serif-display text-3xl sm:text-[2.5rem] font-bold theme-text-main leading-tight">
+              Kleine Helfer &amp; Back-Tipps
+            </h2>
+          </div>
+          <div class="hidden sm:flex items-center gap-2 text-xs theme-text-muted opacity-75">
+            <span class="w-8 h-px bg-current opacity-40"></span>
+            <span>Für sicheres Gelingen</span>
+          </div>
         </div>
         <div id="tipsContainer" class="grid md:grid-cols-2 gap-6"></div>
       </div>
     </section>
 
     <!-- Über mich -->
-    <section id="ueber-mich" class="max-w-4xl mx-auto px-4 sm:px-6 py-16 text-center">
-      <span class="text-xs uppercase tracking-widest theme-primary-text font-semibold">Aus meiner Küche</span>
-      <h2 id="aboutSectionTitle" class="font-serif-display text-3xl sm:text-4xl font-bold theme-text-main mt-1 mb-4">
-        Über mich & meine Backstube
-      </h2>
-      <p id="aboutSectionText" class="theme-text-muted leading-relaxed whitespace-pre-line text-base sm:text-lg"></p>
+    <section id="ueber-mich" class="max-w-5xl mx-auto px-4 sm:px-6 py-20">
+      <div class="theme-card rounded-[2rem] border editorial-border editorial-shadow p-8 sm:p-12 relative overflow-hidden">
+        <!-- Zarter Hintergrundakzent -->
+        <div class="absolute -top-16 -right-16 w-56 h-56 rounded-full opacity-[0.06] theme-primary-bg pointer-events-none"></div>
+
+        <div class="grid md:grid-cols-12 gap-8 md:gap-10 items-center relative">
+          <!-- Linkes Editorial-Emblem (Arch-Form) -->
+          <div class="md:col-span-4 flex justify-center">
+            <div class="w-48 sm:w-56 aspect-[4/5] rounded-t-full rounded-b-2xl theme-featured border editorial-border flex flex-col items-center justify-center p-6 text-center relative">
+              <div class="absolute inset-2.5 rounded-t-full rounded-b-xl border border-dashed editorial-border pointer-events-none"></div>
+              <svg class="w-12 h-12 theme-primary-text mb-3 opacity-85" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M12 3c-2.5 0-4.5 1.5-5 3.5C4.5 7 3 9 3 11.5 3 13.8 4.8 15.5 7 15.8V19a2 2 0 002 2h6a2 2 0 002-2v-3.2c2.2-.3 4-2 4-4.3C21 9 19.5 7 17 6.5 16.5 4.5 14.5 3 12 3z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M9 17.5h6"/>
+              </svg>
+              <span class="font-serif-display italic text-lg theme-text-main">Mit Mehl, Zeit &amp; Freude</span>
+              <span class="text-[11px] uppercase tracking-[0.18em] theme-text-muted mt-1 opacity-75">Hausgemacht</span>
+            </div>
+          </div>
+
+          <!-- Rechter Textblock -->
+          <div class="md:col-span-8 text-center md:text-left">
+            <span class="text-[11px] uppercase tracking-[0.2em] theme-primary-text font-semibold">Aus meiner Küche</span>
+            <h2 id="aboutSectionTitle" class="font-serif-display text-3xl sm:text-[2.5rem] font-bold theme-text-main mt-1.5 mb-4 leading-tight">
+              Über mich &amp; meine Backstube
+            </h2>
+            <div class="relative">
+              <span aria-hidden="true" class="hidden md:block font-serif-display text-6xl leading-none theme-primary-text opacity-25 absolute -left-6 -top-4 select-none">„</span>
+              <p id="aboutSectionText" class="theme-text-muted leading-relaxed whitespace-pre-line text-base sm:text-[1.0625rem]"></p>
+            </div>
+            <div class="mt-6 pt-5 border-t editorial-border flex items-center justify-center md:justify-between gap-4">
+              <span id="aboutSignature" class="font-handwriting text-2xl theme-primary-text">Alles Liebe aus der Backstube</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
 
-  <!-- Footer inkl. Kurzinfo, Impressum & Admin-Login -->
-  <footer id="impressum" class="theme-footer py-12">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 gap-8 items-start">
-      <div>
-        <h3 id="footerBrandTitle" class="font-serif-display text-2xl font-bold mb-2">Backlust & Ofenglück</h3>
-        <p id="footerShortInfoText" class="text-sm opacity-80 max-w-md whitespace-pre-line">
-          Mit Liebe gebacken, festgehalten und geteilt. Alle Rezepte stammen aus meiner eigenen Küche.
-        </p>
-        <div class="mt-6">
-          <button id="footerLoginBtn" onclick="openLoginModal()" class="text-xs opacity-75 hover:opacity-100 underline">
-            Admin-Login
+  <!-- Footer inkl. Kurzinfo, Schnellnavigation, Impressum & Admin-Login -->
+  <footer id="impressum" class="theme-footer pt-14 pb-8 relative overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="grid md:grid-cols-12 gap-10 items-start pb-10">
+
+        <!-- Spalte 1: Marke & Kurzinfo -->
+        <div class="md:col-span-5">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="w-8 h-8 rounded-full theme-primary-bg text-white flex items-center justify-center font-serif-display text-lg font-bold shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.5c-3.5 0-6.5 2-7.5 5 1 1.5 2.5 2.5 4.5 2.5 1.5 0 2.5-.5 3-1 .5.5 1.5 1 3 1 2 0 3.5-1 4.5-2.5-1-3-4-5-7.5-5zM5 14v2.5A2.5 2.5 0 007.5 19h9a2.5 2.5 0 002.5-2.5V14"/>
+              </svg>
+            </span>
+            <h3 id="footerBrandTitle" class="font-serif-display text-2xl sm:text-3xl font-bold leading-none">Backlust &amp; Ofenglück</h3>
+          </div>
+          <p id="footerShortInfoText" class="text-sm opacity-80 max-w-md whitespace-pre-line leading-relaxed mt-3">
+            Mit Liebe gebacken, festgehalten und geteilt. Alle Rezepte stammen aus meiner eigenen Küche.
+          </p>
+        </div>
+
+        <!-- Spalte 2: Schnellnavigation -->
+        <div class="md:col-span-3">
+          <h4 class="text-[11px] uppercase tracking-[0.2em] opacity-60 font-semibold mb-4">Entdecken</h4>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href="#rezepte" class="opacity-80 hover:opacity-100 hover:underline transition inline-flex items-center gap-2">Alle Rezepte</a></li>
+            <li><a href="#backtipps" class="opacity-80 hover:opacity-100 hover:underline transition inline-flex items-center gap-2">Back-Tipps</a></li>
+            <li><a href="#ueber-mich" class="opacity-80 hover:opacity-100 hover:underline transition inline-flex items-center gap-2">Über mich</a></li>
+            <li>
+              <a href="#top" class="opacity-70 hover:opacity-100 transition inline-flex items-center gap-1.5 text-xs pt-1">
+                <span>Nach oben</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+                </svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Spalte 3: Impressum & Datenschutz Card -->
+        <div class="md:col-span-4">
+          <div class="rounded-2xl bg-white/[0.045] border border-white/10 p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h4 class="font-serif-display text-xl font-bold">Impressum &amp; Hinweise</h4>
+              <span class="text-[10px] uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full border border-white/15 opacity-75">Privat</span>
+            </div>
+            <div id="imprintSectionText" class="text-xs sm:text-[13px] opacity-80 whitespace-pre-line leading-relaxed"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Untere Meta-Leiste -->
+      <div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <span class="opacity-60">Frisch aus der eigenen Backstube – ohne Werbung, rein privat.</span>
+        <div>
+          <button id="footerLoginBtn" onclick="openLoginModal()" class="inline-flex items-center gap-1.5 opacity-65 hover:opacity-100 transition underline underline-offset-4">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span>Admin-Login</span>
           </button>
-          <span id="footerLoggedInBadge" class="hidden text-xs theme-primary-text font-semibold">
+          <span id="footerLoggedInBadge" class="hidden inline-flex items-center gap-1.5 theme-primary-text font-semibold">
+            <span class="w-2 h-2 rounded-full theme-primary-bg"></span>
             Eingeloggt als Admin
           </span>
         </div>
-      </div>
-
-      <div>
-        <h4 class="font-serif-display text-xl font-bold mb-2">Impressum</h4>
-        <div id="imprintSectionText" class="text-xs sm:text-sm opacity-80 whitespace-pre-line leading-relaxed"></div>
       </div>
     </div>
   </footer>
@@ -236,14 +524,14 @@
       <div class="relative bg-[#F4EDE2]">
         <img id="detailImage" src="" alt="" class="w-full h-64 sm:h-80 object-cover hidden" />
 
-        <button id="detailPrevImgBtn" onclick="stepDetailImage(-1)" class="hidden absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#2E231D] font-bold shadow flex items-center justify-center">
+        <button id="detailPrevImgBtn" onclick="stepDetailImage(-1)" class="hidden absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#2E231D] font-bold shadow flex items-center justify-center transition">
           ‹
         </button>
-        <button id="detailNextImgBtn" onclick="stepDetailImage(1)" class="hidden absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#2E231D] font-bold shadow flex items-center justify-center">
+        <button id="detailNextImgBtn" onclick="stepDetailImage(1)" class="hidden absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#2E231D] font-bold shadow flex items-center justify-center transition">
           ›
         </button>
 
-        <button onclick="closeModal('recipeDetailModal')" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#2E231D] font-bold shadow flex items-center justify-center">
+        <button onclick="closeModal('recipeDetailModal')" aria-label="Schließen" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#2E231D] font-bold shadow flex items-center justify-center transition">
           ✕
         </button>
       </div>
@@ -252,36 +540,38 @@
 
       <div class="p-6 sm:p-8">
         <div id="detailCategories" class="flex flex-wrap gap-2 mb-2"></div>
-        <h2 id="detailTitle" class="font-serif-display text-3xl sm:text-4xl font-bold text-[#2E231D]"></h2>
-        <p id="detailSubtitle" class="text-[#6B574C] text-sm sm:text-base mt-1 mb-5"></p>
+        <h2 id="detailTitle" class="font-serif-display text-3xl sm:text-4xl font-bold text-[#2E231D] leading-tight"></h2>
+        <p id="detailSubtitle" class="text-[#6B574C] text-sm sm:text-base mt-1.5 mb-6 leading-relaxed"></p>
 
         <div class="grid grid-cols-3 gap-3 bg-[#F4EDE2] p-4 rounded-2xl text-center text-xs sm:text-sm mb-6">
-          <div><span class="block text-[#8C776B]">Vorbereitung</span><strong id="detailPrep"></strong></div>
-          <div><span class="block text-[#8C776B]">Backzeit</span><strong id="detailBake"></strong></div>
-          <div><span class="block text-[#8C776B]">Temperatur</span><strong id="detailTemp"></strong></div>
+          <div><span class="block text-[#8C776B] mb-0.5">Vorbereitung</span><strong id="detailPrep"></strong></div>
+          <div class="border-x border-[#2E231D]/10"><span class="block text-[#8C776B] mb-0.5">Backzeit</span><strong id="detailBake"></strong></div>
+          <div><span class="block text-[#8C776B] mb-0.5">Temperatur</span><strong id="detailTemp"></strong></div>
         </div>
 
-        <div class="flex items-center justify-between bg-white border border-[#E6DCD0] rounded-2xl px-4 py-3 mb-6">
+        <div class="flex items-center justify-between bg-white border border-[#E6DCD0] rounded-2xl px-4 py-3 mb-7">
           <span class="text-sm font-semibold">Menge anpassen:</span>
           <div class="flex items-center gap-3">
-            <button onclick="changeServings(-1)" class="w-8 h-8 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] font-bold">-</button>
+            <button onclick="changeServings(-1)" class="w-8 h-8 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] font-bold transition">-</button>
             <span id="detailServingsDisplay" class="text-sm font-bold min-w-[80px] text-center"></span>
-            <button onclick="changeServings(1)" class="w-8 h-8 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] font-bold">+</button>
+            <button onclick="changeServings(1)" class="w-8 h-8 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] font-bold transition">+</button>
           </div>
         </div>
 
         <div class="grid md:grid-cols-12 gap-8">
           <div class="md:col-span-5">
             <h3 class="font-serif-display text-2xl font-bold mb-3">Zutaten</h3>
-            <ul id="detailIngredients" class="space-y-2 text-sm"></ul>
+            <p class="text-[11px] text-[#8C776B] mb-2">Klicke eine Zutat an, um sie beim Backen abzuhaken.</p>
+            <ul id="detailIngredients" class="space-y-1.5 text-sm"></ul>
           </div>
           <div class="md:col-span-7">
             <h3 class="font-serif-display text-2xl font-bold mb-3">Zubereitung</h3>
-            <ol id="detailSteps" class="space-y-3 text-sm list-decimal list-inside"></ol>
+            <ol id="detailSteps" class="space-y-3.5 text-sm"></ol>
           </div>
         </div>
 
         <div class="mt-8 pt-5 border-t border-[#E6DCD0] flex flex-wrap items-center justify-between gap-4">
+          <span class="text-xs text-[#6B574C]">Hat dir das Rezept gefallen?</span>
           <div id="detailReactions" class="flex items-center gap-2"></div>
         </div>
       </div>
@@ -298,11 +588,11 @@
       <form onsubmit="handleAdminLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold mb-1">E-Mail</label>
-          <input type="email" id="loginEmail" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+          <input type="email" id="loginEmail" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Passwort</label>
-          <input type="password" id="loginPassword" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+          <input type="password" id="loginPassword" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
         </div>
         <p id="loginError" class="text-xs text-red-600 hidden"></p>
         <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 rounded-full bg-[#C86D51] hover:bg-[#A9553C] text-white text-sm font-semibold transition">
@@ -325,12 +615,12 @@
 
         <div>
           <label class="block text-xs font-semibold mb-1">Titel *</label>
-          <input type="text" id="recTitle" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+          <input type="text" id="recTitle" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
         </div>
 
         <div>
           <label class="block text-xs font-semibold mb-1">Kurzbeschreibung</label>
-          <input type="text" id="recSubtitle" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+          <input type="text" id="recSubtitle" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
         </div>
 
         <div>
@@ -347,33 +637,33 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-semibold mb-1">Vorbereitung</label>
-            <input type="text" id="recPrep" placeholder="z. B. 20 Min." class="w-full px-3 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+            <input type="text" id="recPrep" placeholder="z. B. 20 Min." class="w-full px-3 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
           </div>
           <div>
             <label class="block text-xs font-semibold mb-1">Backzeit</label>
-            <input type="text" id="recBake" placeholder="z. B. 35 Min." class="w-full px-3 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+            <input type="text" id="recBake" placeholder="z. B. 35 Min." class="w-full px-3 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
           </div>
           <div>
             <label class="block text-xs font-semibold mb-1">Temperatur</label>
-            <input type="text" id="recTemp" placeholder="z. B. 180 °C O/U" class="w-full px-3 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+            <input type="text" id="recTemp" placeholder="z. B. 180 °C O/U" class="w-full px-3 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
           </div>
           <div>
             <label class="block text-xs font-semibold mb-1">Menge / Einheit</label>
             <div class="flex gap-1">
-              <input type="number" id="recServings" value="12" min="1" class="w-16 px-2 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
-              <input type="text" id="recServingsUnit" value="Stück" class="w-full px-2 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm" />
+              <input type="number" id="recServings" value="12" min="1" class="w-16 px-2 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
+              <input type="text" id="recServingsUnit" value="Stück" class="w-full px-2 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
             </div>
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-semibold mb-1">Zutaten (eine pro Zeile, z. B. „250 g Weizenmehl“)</label>
-          <textarea id="recIngredients" rows="5" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm"></textarea>
+          <textarea id="recIngredients" rows="5" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus"></textarea>
         </div>
 
         <div>
           <label class="block text-xs font-semibold mb-1">Zubereitungsschritte (ein Schritt pro Zeile)</label>
-          <textarea id="recSteps" rows="5" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm"></textarea>
+          <textarea id="recSteps" rows="5" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus"></textarea>
         </div>
 
         <button type="submit" id="saveRecipeBtn" class="w-full py-3 rounded-full bg-[#C86D51] hover:bg-[#A9553C] text-white text-sm font-semibold shadow-sm transition">
@@ -394,7 +684,7 @@
       <div class="space-y-8">
         <!-- 1. Kopfbereich & Logo anpassen -->
         <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0] space-y-3">
-          <h3 class="font-serif-display text-2xl font-bold">Kopfbereich & Logo</h3>
+          <h3 class="font-serif-display text-2xl font-bold">Kopfbereich &amp; Logo</h3>
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold mb-1">Blog-Titel</label>
@@ -578,11 +868,26 @@
         loadSiteSettings(),
         loadRecipes()
       ]);
+
+      // Korrigiert den Sprung zu Deep-Links (z. B. #impressum), nachdem dynamische Daten geladen sind
+      if (window.location.hash && window.location.hash.length > 1) {
+        const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+        if (target) {
+          requestAnimationFrame(() => {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
+      }
     }
 
     function setAdminState(loggedIn) {
       isAdmin = loggedIn;
-      document.getElementById('adminHeaderControls').classList.toggle('hidden', !loggedIn);
+      const adminHeader = document.getElementById('adminHeaderControls');
+      adminHeader.classList.toggle('hidden', !loggedIn);
+      adminHeader.classList.toggle('flex', loggedIn);
+      const mobileExtras = document.getElementById('mobileAdminExtras');
+      if (mobileExtras) mobileExtras.classList.toggle('hidden', !loggedIn);
+
       document.getElementById('footerLoginBtn').classList.toggle('hidden', loggedIn);
       document.getElementById('footerLoggedInBadge').classList.toggle('hidden', !loggedIn);
       renderRecipes();
@@ -697,7 +1002,8 @@
         logoFallback.classList.add('hidden');
       } else {
         logoImg.classList.add('hidden');
-        logoFallback.textContent = title.trim().charAt(0).toUpperCase() || 'B';
+        const initial = title.trim().charAt(0).toUpperCase() || 'B';
+        logoFallback.innerHTML = `<span class="absolute inset-1 rounded-full border border-white/35 pointer-events-none"></span><span class="leading-none pt-0.5">${escapeHtml(initial)}</span>`;
         logoFallback.classList.remove('hidden');
       }
 
@@ -710,12 +1016,27 @@
 
       const tipsContainer = document.getElementById('tipsContainer');
       const tips = Array.isArray(siteSettings.tips) ? siteSettings.tips : [];
-      tipsContainer.innerHTML = tips.map(tip => `
-        <div class="theme-card p-6 rounded-2xl border border-black/10 shadow-sm">
-          <h3 class="font-serif-display text-2xl font-bold theme-text-main mb-2">${escapeHtml(tip.title || '')}</h3>
-          <p class="text-sm theme-text-muted leading-relaxed">${escapeHtml(tip.text || '')}</p>
-        </div>
-      `).join('');
+
+      // Grid-Spalten intelligent an Tipp-Anzahl anpassen (vermeidet leere Lücke bei 3 Tipps)
+      if (tips.length > 0 && tips.length % 3 === 0) {
+        tipsContainer.className = 'grid md:grid-cols-3 gap-6';
+      } else {
+        tipsContainer.className = 'grid md:grid-cols-2 gap-6';
+      }
+
+      tipsContainer.innerHTML = tips.map((tip, index) => {
+        const num = String(index + 1).padStart(2, '0');
+        return `
+          <div class="theme-card p-6 sm:p-7 rounded-2xl editorial-card relative overflow-hidden flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-serif-display text-3xl font-bold theme-primary-text opacity-45 leading-none">${num}</span>
+              <span class="w-8 h-[2px] rounded-full theme-primary-bg opacity-45"></span>
+            </div>
+            <h3 class="font-serif-display text-2xl font-bold theme-text-main mb-2 leading-snug">${escapeHtml(tip.title || '')}</h3>
+            <p class="text-sm theme-text-muted leading-relaxed">${escapeHtml(tip.text || '')}</p>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderCategoryFilterBar() {
@@ -723,15 +1044,15 @@
       const allBtn = `
         <button onclick="selectCategory('all')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${
           activeCategoryId === 'all'
-            ? 'theme-primary-bg text-white'
-            : 'theme-card theme-text-muted border border-black/15 hover:opacity-80'
+            ? 'theme-primary-bg text-white shadow-sm'
+            : 'theme-card theme-text-muted border editorial-border hover:opacity-80'
         }">Alle</button>
       `;
       const catBtns = categories.map(cat => `
         <button onclick="selectCategory('${cat.id}')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${
           activeCategoryId === cat.id
-            ? 'theme-primary-bg text-white'
-            : 'theme-card theme-text-muted border border-black/15 hover:opacity-80'
+            ? 'theme-primary-bg text-white shadow-sm'
+            : 'theme-card theme-text-muted border editorial-border hover:opacity-80'
         }">${escapeHtml(cat.name)}</button>
       `).join('');
       bar.innerHTML = allBtn + catBtns;
@@ -741,6 +1062,22 @@
       activeCategoryId = id;
       renderCategoryFilterBar();
       renderRecipes();
+    }
+
+    function handleSearchInput() {
+      const input = document.getElementById('ingredientSearch');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !input.value.trim());
+      }
+      renderRecipes();
+    }
+
+    function clearSearchInput() {
+      const input = document.getElementById('ingredientSearch');
+      input.value = '';
+      handleSearchInput();
+      input.focus();
     }
 
     function getCategoryNames(catIds) {
@@ -759,6 +1096,18 @@
     function openFeaturedRecipe() {
       const featured = getCurrentFeaturedRecipe();
       if (featured) openRecipeDetail(featured.id);
+    }
+
+    function setMetaBadge(elId, iconSvg, text) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (text) {
+        el.innerHTML = `${iconSvg}<span>${escapeHtml(text)}</span>`;
+        el.classList.remove('hidden');
+      } else {
+        el.innerHTML = '';
+        el.classList.add('hidden');
+      }
     }
 
     function renderFeaturedRecipe() {
@@ -786,14 +1135,24 @@
 
       const catNames = getCategoryNames(featured.category_ids);
       document.getElementById('featuredCategories').innerHTML = catNames.map(name =>
-        `<span class="px-3 py-0.5 rounded-full bg-white/85 theme-primary-text text-xs font-semibold border border-black/10">${escapeHtml(name)}</span>`
+        `<span class="px-3 py-0.5 rounded-full bg-white/85 theme-primary-text text-xs font-semibold border editorial-border">${escapeHtml(name)}</span>`
       ).join('');
 
       document.getElementById('featuredTitle').textContent = featured.title;
       document.getElementById('featuredSubtitle').textContent = featured.subtitle || '';
-      document.getElementById('featuredPrep').textContent = featured.prep_time ? `⏱ ${featured.prep_time}` : '';
-      document.getElementById('featuredBake').textContent = featured.bake_time ? `🔥 ${featured.bake_time}` : '';
-      document.getElementById('featuredTemp').textContent = featured.temperature ? `🌡 ${featured.temperature}` : '';
+
+      setMetaBadge('featuredPrep',
+        '<svg class="w-3.5 h-3.5 theme-primary-text" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+        featured.prep_time
+      );
+      setMetaBadge('featuredBake',
+        '<svg class="w-3.5 h-3.5 theme-primary-text" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>',
+        featured.bake_time
+      );
+      setMetaBadge('featuredTemp',
+        '<svg class="w-3.5 h-3.5 theme-primary-text" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+        featured.temperature
+      );
 
       document.getElementById('featuredOpenBtn').onclick = () => openRecipeDetail(featured.id);
       document.getElementById('featuredReactions').innerHTML = renderReactionButtons(featured);
@@ -810,7 +1169,9 @@
 
         if (!searchTerm) return true;
         const ingredients = Array.isArray(rec.ingredients) ? rec.ingredients : [];
-        return ingredients.some(ing => String(ing).toLowerCase().includes(searchTerm));
+        const inIngredients = ingredients.some(ing => String(ing).toLowerCase().includes(searchTerm));
+        const inTitle = String(rec.title || '').toLowerCase().includes(searchTerm);
+        return inIngredients || inTitle;
       });
 
       if (!filtered.length) {
@@ -828,43 +1189,51 @@
           : [];
 
         return `
-          <article class="theme-card rounded-3xl overflow-hidden border border-black/10 shadow-sm hover:shadow-md transition flex flex-col">
-            <div onclick="openRecipeDetail('${rec.id}')" class="cursor-pointer relative h-52 bg-black/5">
+          <article class="theme-card rounded-3xl overflow-hidden editorial-card flex flex-col group">
+            <div onclick="openRecipeDetail('${rec.id}')" class="cursor-pointer relative h-56 bg-black/5 overflow-hidden">
               ${imgs.length > 0
-                ? `<img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(rec.title)}" class="w-full h-full object-cover" />`
-                : `<div class="w-full h-full flex items-center justify-center theme-text-muted text-sm">Kein Foto hochgeladen</div>`
+                ? `<img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(rec.title)}" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />`
+                : `<div class="w-full h-full flex flex-col items-center justify-center theme-featured theme-text-muted text-sm gap-2">
+                     <svg class="w-9 h-9 opacity-45 theme-primary-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M12 6.5c-3.5 0-6.5 2-7.5 5 1 1.5 2.5 2.5 4.5 2.5 1.5 0 2.5-.5 3-1 .5.5 1.5 1 3 1 2 0 3.5-1 4.5-2.5-1-3-4-5-7.5-5zM5 14v2.5A2.5 2.5 0 007.5 19h9a2.5 2.5 0 002.5-2.5V14"/>
+                     </svg>
+                     <span class="text-xs opacity-75">Kein Foto hochgeladen</span>
+                   </div>`
               }
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-60"></div>
               ${imgs.length > 1
-                ? `<span class="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/65 text-white text-[11px] font-medium">+${imgs.length - 1} Fotos</span>`
+                ? `<span class="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-xs text-white text-[11px] font-medium">+${imgs.length - 1} Fotos</span>`
                 : ''
               }
             </div>
-            <div class="p-5 flex-1 flex flex-col">
-              <div class="flex flex-wrap gap-1.5 mb-2">
-                ${catNames.map(name => `<span class="px-2.5 py-0.5 rounded-full bg-black/5 theme-text-muted text-[11px] font-semibold">${escapeHtml(name)}</span>`).join('')}
-              </div>
-              <h3 onclick="openRecipeDetail('${rec.id}')" class="cursor-pointer font-serif-display text-2xl font-bold theme-text-main hover:opacity-80 transition mb-1">
+            <div class="p-6 flex-1 flex flex-col">
+              ${catNames.length ? `
+                <div class="flex flex-wrap gap-1.5 mb-2.5">
+                  ${catNames.map(name => `<span class="px-2.5 py-0.5 rounded-full theme-featured theme-text-muted text-[11px] font-semibold">${escapeHtml(name)}</span>`).join('')}
+                </div>
+              ` : ''}
+              <h3 onclick="openRecipeDetail('${rec.id}')" class="cursor-pointer font-serif-display text-[1.6rem] font-bold theme-text-main group-hover:opacity-80 transition leading-snug mb-1.5">
                 ${escapeHtml(rec.title)}
               </h3>
-              <p class="text-xs theme-text-muted line-clamp-2 mb-3">${escapeHtml(rec.subtitle || '')}</p>
+              <p class="text-xs sm:text-[13px] theme-text-muted line-clamp-2 leading-relaxed mb-4">${escapeHtml(rec.subtitle || '')}</p>
 
               ${matchingIngredients.length ? `
-                <div class="mb-3 px-3 py-1.5 rounded-xl bg-black/5 border border-black/10 text-[11px] theme-text-muted">
+                <div class="mb-3 px-3 py-1.5 rounded-xl theme-featured border editorial-border text-[11px] theme-text-muted">
                   <strong>Enthält:</strong> ${escapeHtml(matchingIngredients.join(', '))}
                 </div>
               ` : ''}
 
-              <div class="mt-auto pt-3 border-t border-black/10 flex items-center justify-between gap-2">
+              <div class="mt-auto pt-3.5 border-t editorial-border flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5">
                   ${renderReactionButtons(rec)}
                 </div>
 
                 ${isAdmin ? `
                   <div class="flex items-center gap-1.5">
-                    <button onclick="openEditRecipeById('${rec.id}')" class="px-2.5 py-1 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] text-[#2E231D] text-[11px] font-semibold">
+                    <button onclick="openEditRecipeById('${rec.id}')" class="px-2.5 py-1 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] text-[#2E231D] text-[11px] font-semibold transition">
                       Bearbeiten
                     </button>
-                    <button onclick="deleteRecipe('${rec.id}')" class="px-2.5 py-1 rounded-full bg-red-100 hover:bg-red-200 text-red-800 text-[11px] font-semibold">
+                    <button onclick="deleteRecipe('${rec.id}')" class="px-2.5 py-1 rounded-full bg-red-100 hover:bg-red-200 text-red-800 text-[11px] font-semibold transition">
                       Löschen
                     </button>
                   </div>
@@ -893,8 +1262,8 @@
       return types.map(t => {
         const isActive = sessionReactions.has(`${rec.id}:${t.col}`);
         const activeClasses = isActive
-          ? 'bg-black/10 border-black/30 ring-1 ring-black/20'
-          : 'bg-white/80 hover:bg-white border-black/10';
+          ? 'theme-featured border-[#C86D51]/50 ring-1 ring-[#C86D51]/30'
+          : 'bg-white/85 hover:bg-white editorial-border';
         const titleHint = isActive
           ? 'Rechtsklick zum Zurückziehen'
           : 'Linksklick zum Bewerten';
@@ -979,9 +1348,12 @@
       updateDetailIngredients();
 
       const steps = Array.isArray(rec.steps) ? rec.steps : [];
-      document.getElementById('detailSteps').innerHTML = steps.map(step =>
-        `<li class="leading-relaxed text-[#2E231D]">${escapeHtml(step)}</li>`
-      ).join('');
+      document.getElementById('detailSteps').innerHTML = steps.map((step, i) => `
+        <li class="flex items-start gap-3 leading-relaxed text-[#2E231D]">
+          <span class="w-6 h-6 rounded-full bg-[#F4EDE2] text-[#C86D51] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+          <span>${escapeHtml(step)}</span>
+        </li>
+      `).join('');
 
       document.getElementById('detailReactions').innerHTML = renderReactionButtons(rec);
 
@@ -1054,7 +1426,12 @@
           const num = parseFloat(match.replace(',', '.')) * factor;
           return Number.isInteger(num) ? num : num.toFixed(1).replace('.', ',');
         });
-        return `<li class="py-1.5 border-b border-[#F4EDE2] text-[#2E231D]">${escapeHtml(scaled)}</li>`;
+        return `
+          <li onclick="this.classList.toggle('checked')" class="ingredient-item cursor-pointer py-2 px-2.5 rounded-xl hover:bg-[#F4EDE2]/60 border-b border-[#F4EDE2] text-[#2E231D] flex items-center gap-2.5 transition">
+            <span class="w-3.5 h-3.5 rounded border border-[#C86D51]/60 shrink-0"></span>
+            <span>${escapeHtml(scaled)}</span>
+          </li>
+        `;
       }).join('');
     }
 
