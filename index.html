@@ -18,9 +18,12 @@
       --bg-tips: #F4EDE2;
       --bg-footer: #2E231D;
       --primary: #C86D51;
+      --primary-hover: #A9553C;
+      --text-on-primary: #FFFFFF;
       --text-main: #2E231D;
       --text-muted: #6B574C;
       --text-footer: #E6DCD0;
+      --overlay-tint: #9CB6CC;
     }
 
     html {
@@ -65,6 +68,7 @@
     }
 
     /* Dynamische Theme-Klassen (kompatibel mit Admin-Farbpalette) */
+    .theme-page { background-color: var(--bg-page); color: var(--text-main); }
     .theme-header {
       background-color: var(--bg-header);
       background-color: color-mix(in srgb, var(--bg-header) 88%, transparent);
@@ -75,9 +79,14 @@
     .theme-card { background-color: var(--bg-card); }
     .theme-tips { background-color: var(--bg-tips); }
     .theme-footer { background-color: var(--bg-footer); color: var(--text-footer); }
-    .theme-primary-bg { background-color: var(--primary); }
+    .theme-primary-bg {
+      background-color: var(--primary);
+      color: var(--text-on-primary);
+    }
+    .theme-primary-bg:hover {
+      background-color: var(--primary-hover);
+    }
     .theme-primary-text { color: var(--primary); }
-    .theme-primary-border { border-color: var(--primary); }
     .theme-text-main { color: var(--text-main); }
     .theme-text-muted { color: var(--text-muted); }
 
@@ -103,7 +112,12 @@
     }
 
     .editorial-border {
-      border-color: color-mix(in srgb, var(--text-main) 11%, transparent);
+      border-color: color-mix(in srgb, var(--text-main) 12%, transparent);
+    }
+    .editorial-input {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid color-mix(in srgb, var(--text-main) 16%, transparent);
     }
 
     /* Navigations-Links mit animiertem Unterstrich */
@@ -191,16 +205,19 @@
     }
   </script>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-[#C86D51]/20">
+<body class="min-h-screen flex flex-col">
+
+  <!-- Saisonales Canvas-Overlay (sehr dezent, stoppt automatisch nach 2 Minuten) -->
+  <canvas id="seasonalOverlayCanvas" aria-hidden="true" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
 
   <!-- Header -->
   <header class="sticky top-0 z-30 theme-header border-b editorial-border">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
       <a href="#top" class="flex items-center gap-3.5 group min-w-0">
-        <div id="headerLogoContainer" class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full theme-primary-bg text-white flex items-center justify-center font-serif-display text-2xl font-bold shadow-sm overflow-hidden shrink-0 ring-1 ring-black/10 transition-transform duration-300 group-hover:scale-105">
+        <div id="headerLogoContainer" class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full theme-primary-bg flex items-center justify-center font-serif-display text-2xl font-bold shadow-sm overflow-hidden shrink-0 ring-1 ring-black/10 transition-transform duration-300 group-hover:scale-105">
           <img id="headerLogoImg" src="" alt="Logo" class="w-full h-full object-cover hidden" />
           <span id="headerLogoFallback" class="relative flex items-center justify-center w-full h-full">
-            <span class="absolute inset-1 rounded-full border border-white/35 pointer-events-none"></span>
+            <span class="absolute inset-1 rounded-full border border-current opacity-35 pointer-events-none"></span>
             <span class="leading-none pt-0.5">B</span>
           </span>
         </div>
@@ -216,20 +233,20 @@
 
       <!-- Desktop Navigation -->
       <nav class="hidden md:flex items-center gap-7 text-sm font-medium theme-text-muted">
-        <a href="#rezepte" class="nav-link">Rezepte</a>
-        <a href="#backtipps" class="nav-link">Back-Tipps</a>
-        <a href="#ueber-mich" class="nav-link">Über mich</a>
-        <a href="#impressum" class="nav-link">Impressum</a>
+        <a id="navRecipesLink" href="#rezepte" class="nav-link">Rezepte</a>
+        <a id="navTipsLink" href="#backtipps" class="nav-link">Back-Tipps</a>
+        <a id="navAboutLink" href="#ueber-mich" class="nav-link">Über mich</a>
+        <a id="navImprintLink" href="#impressum" class="nav-link">Impressum</a>
       </nav>
 
       <!-- Rechte Aktionen (Admin Desktop + Mobile Menu Button) -->
       <div class="flex items-center gap-2 shrink-0">
         <!-- Admin Controls (nur sichtbar nach Login) -->
         <div id="adminHeaderControls" class="hidden items-center gap-2">
-          <button onclick="openAdminDashboard()" class="hidden sm:inline-flex px-3.5 py-2 rounded-full bg-white/85 hover:bg-white theme-text-main text-xs font-semibold border editorial-border shadow-xs transition">
+          <button onclick="openAdminDashboard()" class="hidden sm:inline-flex px-3.5 py-2 rounded-full theme-card theme-text-main text-xs font-semibold border editorial-border shadow-xs hover:opacity-90 transition">
             Admin-Zentrale
           </button>
-          <button onclick="openRecipeForm()" class="px-3.5 sm:px-4 py-2 rounded-full theme-primary-bg hover:opacity-90 text-white text-xs font-semibold shadow-sm transition">
+          <button onclick="openRecipeForm()" class="px-3.5 sm:px-4 py-2 rounded-full theme-primary-bg text-xs font-semibold shadow-sm transition">
             + Neues Rezept
           </button>
           <button onclick="logoutAdmin()" class="hidden sm:inline-flex px-2.5 py-2 rounded-full text-xs theme-text-muted hover:opacity-80 underline">
@@ -243,7 +260,7 @@
           id="mobileMenuBtn"
           onclick="toggleMobileMenu()"
           aria-label="Navigation öffnen"
-          class="md:hidden w-10 h-10 rounded-full border editorial-border bg-white/70 flex items-center justify-center theme-text-main transition hover:bg-white"
+          class="md:hidden w-10 h-10 rounded-full border editorial-border theme-card flex items-center justify-center theme-text-main transition"
         >
           <svg id="mobileMenuIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h16"/>
@@ -256,13 +273,13 @@
     </div>
 
     <!-- Mobile Navigation Drawer -->
-    <div id="mobileNavDrawer" class="hidden md:hidden border-t editorial-border px-4 py-3 space-y-1 bg-white/60 backdrop-blur-md">
-      <a href="#rezepte" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-xl text-sm font-medium theme-text-main hover:bg-black/5">Rezepte</a>
-      <a href="#backtipps" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-xl text-sm font-medium theme-text-main hover:bg-black/5">Back-Tipps</a>
-      <a href="#ueber-mich" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-xl text-sm font-medium theme-text-main hover:bg-black/5">Über mich</a>
-      <a href="#impressum" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-xl text-sm font-medium theme-text-main hover:bg-black/5">Impressum</a>
+    <div id="mobileNavDrawer" class="hidden md:hidden border-t editorial-border px-4 py-3 space-y-1 theme-card">
+      <a id="mobileNavRecipesLink" href="#rezepte" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-xl text-sm font-medium theme-text-main hover:bg-black/5">Rezepte</a>
+      <a id="mobileNavTipsLink" href="#backtipps" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-xl text-sm font-medium theme-text-main hover:bg-black/5">Back-Tipps</a>
+      <a id="mobileNavAboutLink" href="#ueber-mich" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-xl text-sm font-medium theme-text-main hover:bg-black/5">Über mich</a>
+      <a id="mobileNavImprintLink" href="#impressum" onclick="closeMobileMenu()" class="block py-2 px-3 rounded-xl text-sm font-medium theme-text-main hover:bg-black/5">Impressum</a>
       <div id="mobileAdminExtras" class="hidden pt-2 mt-2 border-t editorial-border flex items-center gap-2">
-        <button onclick="closeMobileMenu(); openAdminDashboard()" class="flex-1 py-2 px-3 rounded-xl bg-white border editorial-border text-xs font-semibold theme-text-main">
+        <button onclick="closeMobileMenu(); openAdminDashboard()" class="flex-1 py-2 px-3 rounded-xl theme-featured border editorial-border text-xs font-semibold theme-text-main">
           Admin-Zentrale
         </button>
         <button onclick="closeMobileMenu(); logoutAdmin()" class="py-2 px-3 rounded-xl text-xs theme-text-muted underline">
@@ -284,14 +301,14 @@
             <svg class="w-12 h-12 mb-3 opacity-55 theme-primary-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M12 6.5c-3.5 0-6.5 2-7.5 5 1 1.5 2.5 2.5 4.5 2.5 1.5 0 2.5-.5 3-1 .5.5 1.5 1 3 1 2 0 3.5-1 4.5-2.5-1-3-4-5-7.5-5zM5 14v2.5A2.5 2.5 0 007.5 19h9a2.5 2.5 0 002.5-2.5V14"/>
             </svg>
-            <span class="font-serif-display text-lg font-semibold">Noch kein Foto hinterlegt</span>
+            <span id="featuredNoImageText" class="font-serif-display text-lg font-semibold">Noch kein Foto hinterlegt</span>
           </div>
           <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
-          <span class="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full theme-primary-bg text-white text-[11px] font-semibold uppercase tracking-[0.14em] shadow-md">
+          <span class="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full theme-primary-bg text-[11px] font-semibold uppercase tracking-[0.14em] shadow-md">
             <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
               <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
             </svg>
-            Rezept des Monats
+            <span id="featuredBadgeText">Rezept des Monats</span>
           </span>
         </div>
 
@@ -301,14 +318,14 @@
           <p id="featuredSubtitle" class="theme-text-muted text-sm sm:text-base leading-relaxed mb-6"></p>
 
           <div id="featuredMetaRow" class="flex flex-wrap gap-2.5 text-xs theme-text-muted mb-7">
-            <span id="featuredPrep" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/75 border editorial-border font-medium"></span>
-            <span id="featuredBake" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/75 border editorial-border font-medium"></span>
-            <span id="featuredTemp" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/75 border editorial-border font-medium"></span>
+            <span id="featuredPrep" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full theme-card border editorial-border font-medium"></span>
+            <span id="featuredBake" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full theme-card border editorial-border font-medium"></span>
+            <span id="featuredTemp" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full theme-card border editorial-border font-medium"></span>
           </div>
 
           <div class="flex flex-wrap items-center gap-4">
-            <button id="featuredOpenBtn" class="group inline-flex items-center gap-2 px-6 py-3 rounded-full theme-primary-bg hover:opacity-95 text-white text-sm font-semibold shadow-sm transition">
-              <span>Zum Rezept</span>
+            <button id="featuredOpenBtn" class="group inline-flex items-center gap-2 px-6 py-3 rounded-full theme-primary-bg text-sm font-semibold shadow-sm transition">
+              <span id="featuredButtonText">Zum Rezept</span>
               <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
               </svg>
@@ -323,9 +340,9 @@
     <section id="rezepte" class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-5">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b editorial-border">
         <div>
-          <span class="text-[11px] uppercase tracking-[0.2em] theme-primary-text font-semibold block mb-1.5">Aus dem Ofen</span>
-          <h2 class="font-serif-display text-3xl sm:text-[2.5rem] font-bold theme-text-main leading-none">Alle Rezepte</h2>
-          <p class="text-sm theme-text-muted mt-2">Stöbere nach Kategorien oder filtere gezielt nach vorhandenen Zutaten.</p>
+          <span id="recipesEyebrow" class="text-[11px] uppercase tracking-[0.2em] theme-primary-text font-semibold block mb-1.5">Aus dem Ofen</span>
+          <h2 id="recipesSectionTitle" class="font-serif-display text-3xl sm:text-[2.5rem] font-bold theme-text-main leading-none">Alle Rezepte</h2>
+          <p id="recipesSectionSubtitle" class="text-sm theme-text-muted mt-2">Stöbere nach Kategorien oder filtere gezielt nach vorhandenen Zutaten.</p>
         </div>
 
         <!-- Suche -->
@@ -335,7 +352,7 @@
             id="ingredientSearch"
             placeholder="Zutat oder Rezept suchen…"
             oninput="handleSearchInput()"
-            class="w-full pl-10 pr-9 py-2.5 rounded-full bg-white border editorial-border text-sm theme-text-main theme-focus shadow-xs transition"
+            class="w-full pl-10 pr-9 py-2.5 rounded-full editorial-input text-sm theme-focus shadow-xs transition"
           />
           <svg class="w-4 h-4 theme-text-muted opacity-75 absolute left-3.5 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/>
@@ -380,8 +397,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
           </svg>
         </div>
-        <p class="font-serif-display text-2xl font-bold theme-text-main mb-2">Aktuell passen keine Rezepte zu deiner Auswahl</p>
-        <p class="text-sm theme-text-muted max-w-md mx-auto">
+        <p id="emptyStateTitle" class="font-serif-display text-2xl font-bold theme-text-main mb-2">Aktuell passen keine Rezepte zu deiner Auswahl</p>
+        <p id="emptyStateText" class="text-sm theme-text-muted max-w-md mx-auto">
           Sobald neue Rezepte aus dem Ofen kommen – oder du den Filter anpasst –, erscheinen sie genau hier.
         </p>
       </div>
@@ -394,14 +411,14 @@
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-10">
           <div>
-            <span class="text-[11px] uppercase tracking-[0.2em] theme-primary-text font-semibold block mb-1.5">Wissen &amp; Kniffe</span>
+            <span id="tipsEyebrow" class="text-[11px] uppercase tracking-[0.2em] theme-primary-text font-semibold block mb-1.5">Wissen &amp; Kniffe</span>
             <h2 id="tipsSectionTitle" class="font-serif-display text-3xl sm:text-[2.5rem] font-bold theme-text-main leading-tight">
               Kleine Helfer &amp; Back-Tipps
             </h2>
           </div>
           <div class="hidden sm:flex items-center gap-2 text-xs theme-text-muted opacity-75">
             <span class="w-8 h-px bg-current opacity-40"></span>
-            <span>Für sicheres Gelingen</span>
+            <span id="tipsNoteText">Für sicheres Gelingen</span>
           </div>
         </div>
         <div id="tipsContainer" class="grid md:grid-cols-2 gap-6"></div>
@@ -415,22 +432,25 @@
         <div class="absolute -top-16 -right-16 w-56 h-56 rounded-full opacity-[0.06] theme-primary-bg pointer-events-none"></div>
 
         <div class="grid md:grid-cols-12 gap-8 md:gap-10 items-center relative">
-          <!-- Linkes Editorial-Emblem (Arch-Form) -->
+          <!-- Linkes Editorial-Emblem oder eigenes Foto (Arch-Form) -->
           <div class="md:col-span-4 flex justify-center">
-            <div class="w-48 sm:w-56 aspect-[4/5] rounded-t-full rounded-b-2xl theme-featured border editorial-border flex flex-col items-center justify-center p-6 text-center relative">
-              <div class="absolute inset-2.5 rounded-t-full rounded-b-xl border border-dashed editorial-border pointer-events-none"></div>
-              <svg class="w-12 h-12 theme-primary-text mb-3 opacity-85" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M12 3c-2.5 0-4.5 1.5-5 3.5C4.5 7 3 9 3 11.5 3 13.8 4.8 15.5 7 15.8V19a2 2 0 002 2h6a2 2 0 002-2v-3.2c2.2-.3 4-2 4-4.3C21 9 19.5 7 17 6.5 16.5 4.5 14.5 3 12 3z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M9 17.5h6"/>
-              </svg>
-              <span class="font-serif-display italic text-lg theme-text-main">Mit Mehl, Zeit &amp; Freude</span>
-              <span class="text-[11px] uppercase tracking-[0.18em] theme-text-muted mt-1 opacity-75">Hausgemacht</span>
+            <div class="w-48 sm:w-56 aspect-[4/5] rounded-t-full rounded-b-2xl theme-featured border editorial-border flex flex-col items-center justify-center text-center relative overflow-hidden">
+              <img id="aboutSectionImage" src="" alt="Über mich" class="w-full h-full object-cover hidden" />
+              <div id="aboutImageFallback" class="w-full h-full flex flex-col items-center justify-center p-6 relative">
+                <div class="absolute inset-2.5 rounded-t-full rounded-b-xl border border-dashed editorial-border pointer-events-none"></div>
+                <svg class="w-12 h-12 theme-primary-text mb-3 opacity-85" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M12 3c-2.5 0-4.5 1.5-5 3.5C4.5 7 3 9 3 11.5 3 13.8 4.8 15.5 7 15.8V19a2 2 0 002 2h6a2 2 0 002-2v-3.2c2.2-.3 4-2 4-4.3C21 9 19.5 7 17 6.5 16.5 4.5 14.5 3 12 3z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M9 17.5h6"/>
+                </svg>
+                <span id="aboutArchQuote" class="font-serif-display italic text-lg theme-text-main">Mit Mehl, Zeit &amp; Freude</span>
+                <span id="aboutArchTag" class="text-[11px] uppercase tracking-[0.18em] theme-text-muted mt-1 opacity-75">Hausgemacht</span>
+              </div>
             </div>
           </div>
 
           <!-- Rechter Textblock -->
           <div class="md:col-span-8 text-center md:text-left">
-            <span class="text-[11px] uppercase tracking-[0.2em] theme-primary-text font-semibold">Aus meiner Küche</span>
+            <span id="aboutEyebrow" class="text-[11px] uppercase tracking-[0.2em] theme-primary-text font-semibold">Aus meiner Küche</span>
             <h2 id="aboutSectionTitle" class="font-serif-display text-3xl sm:text-[2.5rem] font-bold theme-text-main mt-1.5 mb-4 leading-tight">
               Über mich &amp; meine Backstube
             </h2>
@@ -438,7 +458,7 @@
               <span aria-hidden="true" class="hidden md:block font-serif-display text-6xl leading-none theme-primary-text opacity-25 absolute -left-6 -top-4 select-none">„</span>
               <p id="aboutSectionText" class="theme-text-muted leading-relaxed whitespace-pre-line text-base sm:text-[1.0625rem]"></p>
             </div>
-            <div class="mt-6 pt-5 border-t editorial-border flex items-center justify-center md:justify-between gap-4">
+            <div id="aboutSignatureRow" class="mt-6 pt-5 border-t editorial-border flex items-center justify-center md:justify-between gap-4">
               <span id="aboutSignature" class="font-handwriting text-2xl theme-primary-text">Alles Liebe aus der Backstube</span>
             </div>
           </div>
@@ -456,8 +476,9 @@
         <!-- Spalte 1: Marke & Kurzinfo -->
         <div class="md:col-span-5">
           <div class="flex items-center gap-3 mb-3">
-            <span class="w-8 h-8 rounded-full theme-primary-bg text-white flex items-center justify-center font-serif-display text-lg font-bold shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <span class="w-8 h-8 rounded-full theme-primary-bg flex items-center justify-center font-serif-display text-lg font-bold shrink-0 overflow-hidden">
+              <img id="footerLogoImg" src="" alt="" class="w-full h-full object-cover hidden" />
+              <svg id="footerLogoFallback" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.5c-3.5 0-6.5 2-7.5 5 1 1.5 2.5 2.5 4.5 2.5 1.5 0 2.5-.5 3-1 .5.5 1.5 1 3 1 2 0 3.5-1 4.5-2.5-1-3-4-5-7.5-5zM5 14v2.5A2.5 2.5 0 007.5 19h9a2.5 2.5 0 002.5-2.5V14"/>
               </svg>
             </span>
@@ -470,14 +491,14 @@
 
         <!-- Spalte 2: Schnellnavigation -->
         <div class="md:col-span-3">
-          <h4 class="text-[11px] uppercase tracking-[0.2em] opacity-60 font-semibold mb-4">Entdecken</h4>
+          <h4 id="footerNavTitle" class="text-[11px] uppercase tracking-[0.2em] opacity-60 font-semibold mb-4">Entdecken</h4>
           <ul class="space-y-2.5 text-sm">
-            <li><a href="#rezepte" class="opacity-80 hover:opacity-100 hover:underline transition inline-flex items-center gap-2">Alle Rezepte</a></li>
-            <li><a href="#backtipps" class="opacity-80 hover:opacity-100 hover:underline transition inline-flex items-center gap-2">Back-Tipps</a></li>
-            <li><a href="#ueber-mich" class="opacity-80 hover:opacity-100 hover:underline transition inline-flex items-center gap-2">Über mich</a></li>
+            <li><a id="footerNavRecipes" href="#rezepte" class="opacity-80 hover:opacity-100 hover:underline transition inline-flex items-center gap-2">Alle Rezepte</a></li>
+            <li><a id="footerNavTips" href="#backtipps" class="opacity-80 hover:opacity-100 hover:underline transition inline-flex items-center gap-2">Back-Tipps</a></li>
+            <li><a id="footerNavAbout" href="#ueber-mich" class="opacity-80 hover:opacity-100 hover:underline transition inline-flex items-center gap-2">Über mich</a></li>
             <li>
               <a href="#top" class="opacity-70 hover:opacity-100 transition inline-flex items-center gap-1.5 text-xs pt-1">
-                <span>Nach oben</span>
+                <span id="footerTopLabel">Nach oben</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
                 </svg>
@@ -490,8 +511,8 @@
         <div class="md:col-span-4">
           <div class="rounded-2xl bg-white/[0.045] border border-white/10 p-5 sm:p-6">
             <div class="flex items-center justify-between gap-2 mb-3">
-              <h4 class="font-serif-display text-xl font-bold">Impressum &amp; Hinweise</h4>
-              <span class="text-[10px] uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full border border-white/15 opacity-75">Privat</span>
+              <h4 id="imprintSectionTitle" class="font-serif-display text-xl font-bold">Impressum &amp; Hinweise</h4>
+              <span id="imprintBadgeText" class="text-[10px] uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full border border-white/15 opacity-75">Privat</span>
             </div>
             <div id="imprintSectionText" class="text-xs sm:text-[13px] opacity-80 whitespace-pre-line leading-relaxed"></div>
           </div>
@@ -501,13 +522,13 @@
 
       <!-- Untere Meta-Leiste -->
       <div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-        <span class="opacity-60">Frisch aus der eigenen Backstube – ohne Werbung, rein privat.</span>
+        <span id="footerBottomNote" class="opacity-60">Frisch aus der eigenen Backstube – ohne Werbung, rein privat.</span>
         <div>
           <button id="footerLoginBtn" onclick="openLoginModal()" class="inline-flex items-center gap-1.5 opacity-65 hover:opacity-100 transition underline underline-offset-4">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
             </svg>
-            <span>Admin-Login</span>
+            <span id="footerLoginLabel">Admin-Login</span>
           </button>
           <span id="footerLoggedInBadge" class="hidden inline-flex items-center gap-1.5 theme-primary-text font-semibold">
             <span class="w-2 h-2 rounded-full theme-primary-bg"></span>
@@ -520,18 +541,18 @@
 
   <!-- MODAL 1: Rezept-Detailansicht mit Bildergalerie -->
   <div id="recipeDetailModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-[#FBF8F3] text-[#2E231D] rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#E6DCD0]">
-      <div class="relative bg-[#F4EDE2]">
+    <div class="theme-page rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border editorial-border">
+      <div class="relative theme-featured">
         <img id="detailImage" src="" alt="" class="w-full h-64 sm:h-80 object-cover hidden" />
 
-        <button id="detailPrevImgBtn" onclick="stepDetailImage(-1)" class="hidden absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#2E231D] font-bold shadow flex items-center justify-center transition">
+        <button id="detailPrevImgBtn" onclick="stepDetailImage(-1)" class="hidden absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full theme-card theme-text-main font-bold shadow flex items-center justify-center transition">
           ‹
         </button>
-        <button id="detailNextImgBtn" onclick="stepDetailImage(1)" class="hidden absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#2E231D] font-bold shadow flex items-center justify-center transition">
+        <button id="detailNextImgBtn" onclick="stepDetailImage(1)" class="hidden absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full theme-card theme-text-main font-bold shadow flex items-center justify-center transition">
           ›
         </button>
 
-        <button onclick="closeModal('recipeDetailModal')" aria-label="Schließen" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#2E231D] font-bold shadow flex items-center justify-center transition">
+        <button onclick="closeModal('recipeDetailModal')" aria-label="Schließen" class="absolute top-4 right-4 w-10 h-10 rounded-full theme-card theme-text-main font-bold shadow flex items-center justify-center transition">
           ✕
         </button>
       </div>
@@ -540,38 +561,38 @@
 
       <div class="p-6 sm:p-8">
         <div id="detailCategories" class="flex flex-wrap gap-2 mb-2"></div>
-        <h2 id="detailTitle" class="font-serif-display text-3xl sm:text-4xl font-bold text-[#2E231D] leading-tight"></h2>
-        <p id="detailSubtitle" class="text-[#6B574C] text-sm sm:text-base mt-1.5 mb-6 leading-relaxed"></p>
+        <h2 id="detailTitle" class="font-serif-display text-3xl sm:text-4xl font-bold theme-text-main leading-tight"></h2>
+        <p id="detailSubtitle" class="theme-text-muted text-sm sm:text-base mt-1.5 mb-6 leading-relaxed"></p>
 
-        <div class="grid grid-cols-3 gap-3 bg-[#F4EDE2] p-4 rounded-2xl text-center text-xs sm:text-sm mb-6">
-          <div><span class="block text-[#8C776B] mb-0.5">Vorbereitung</span><strong id="detailPrep"></strong></div>
-          <div class="border-x border-[#2E231D]/10"><span class="block text-[#8C776B] mb-0.5">Backzeit</span><strong id="detailBake"></strong></div>
-          <div><span class="block text-[#8C776B] mb-0.5">Temperatur</span><strong id="detailTemp"></strong></div>
+        <div class="grid grid-cols-3 gap-3 theme-featured p-4 rounded-2xl text-center text-xs sm:text-sm mb-6">
+          <div><span id="detailPrepLabel" class="block theme-text-muted opacity-80 mb-0.5">Vorbereitung</span><strong id="detailPrep" class="theme-text-main"></strong></div>
+          <div class="border-x editorial-border"><span id="detailBakeLabel" class="block theme-text-muted opacity-80 mb-0.5">Backzeit</span><strong id="detailBake" class="theme-text-main"></strong></div>
+          <div><span id="detailTempLabel" class="block theme-text-muted opacity-80 mb-0.5">Temperatur</span><strong id="detailTemp" class="theme-text-main"></strong></div>
         </div>
 
-        <div class="flex items-center justify-between bg-white border border-[#E6DCD0] rounded-2xl px-4 py-3 mb-7">
-          <span class="text-sm font-semibold">Menge anpassen:</span>
+        <div class="flex items-center justify-between theme-card border editorial-border rounded-2xl px-4 py-3 mb-7">
+          <span id="detailServingsLabel" class="text-sm font-semibold theme-text-main">Menge anpassen:</span>
           <div class="flex items-center gap-3">
-            <button onclick="changeServings(-1)" class="w-8 h-8 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] font-bold transition">-</button>
-            <span id="detailServingsDisplay" class="text-sm font-bold min-w-[80px] text-center"></span>
-            <button onclick="changeServings(1)" class="w-8 h-8 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] font-bold transition">+</button>
+            <button onclick="changeServings(-1)" class="w-8 h-8 rounded-full theme-featured hover:opacity-80 font-bold theme-text-main transition">-</button>
+            <span id="detailServingsDisplay" class="text-sm font-bold min-w-[80px] text-center theme-text-main"></span>
+            <button onclick="changeServings(1)" class="w-8 h-8 rounded-full theme-featured hover:opacity-80 font-bold theme-text-main transition">+</button>
           </div>
         </div>
 
         <div class="grid md:grid-cols-12 gap-8">
           <div class="md:col-span-5">
-            <h3 class="font-serif-display text-2xl font-bold mb-3">Zutaten</h3>
-            <p class="text-[11px] text-[#8C776B] mb-2">Klicke eine Zutat an, um sie beim Backen abzuhaken.</p>
+            <h3 id="detailIngredientsTitle" class="font-serif-display text-2xl font-bold mb-2 theme-text-main">Zutaten</h3>
+            <p id="detailIngredientsHint" class="text-[11px] theme-text-muted opacity-80 mb-2">Klicke eine Zutat an, um sie beim Backen abzuhaken.</p>
             <ul id="detailIngredients" class="space-y-1.5 text-sm"></ul>
           </div>
           <div class="md:col-span-7">
-            <h3 class="font-serif-display text-2xl font-bold mb-3">Zubereitung</h3>
+            <h3 id="detailStepsTitle" class="font-serif-display text-2xl font-bold mb-3 theme-text-main">Zubereitung</h3>
             <ol id="detailSteps" class="space-y-3.5 text-sm"></ol>
           </div>
         </div>
 
-        <div class="mt-8 pt-5 border-t border-[#E6DCD0] flex flex-wrap items-center justify-between gap-4">
-          <span class="text-xs text-[#6B574C]">Hat dir das Rezept gefallen?</span>
+        <div class="mt-8 pt-5 border-t editorial-border flex flex-wrap items-center justify-between gap-4">
+          <span id="detailReactionPrompt" class="text-xs theme-text-muted">Hat dir das Rezept gefallen?</span>
           <div id="detailReactions" class="flex items-center gap-2"></div>
         </div>
       </div>
@@ -580,22 +601,22 @@
 
   <!-- MODAL 2: Admin-Login -->
   <div id="loginModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-[#FBF8F3] text-[#2E231D] rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-[#E6DCD0]">
+    <div class="theme-page rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border editorial-border">
       <div class="flex justify-between items-center mb-4">
-        <h2 class="font-serif-display text-2xl font-bold">Admin-Login</h2>
-        <button onclick="closeModal('loginModal')" class="text-[#6B574C] hover:text-[#2E231D]">✕</button>
+        <h2 class="font-serif-display text-2xl font-bold theme-text-main">Admin-Login</h2>
+        <button onclick="closeModal('loginModal')" class="theme-text-muted hover:opacity-80">✕</button>
       </div>
       <form onsubmit="handleAdminLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold mb-1">E-Mail</label>
-          <input type="email" id="loginEmail" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
+          <label class="block text-xs font-semibold mb-1 theme-text-main">E-Mail</label>
+          <input type="email" id="loginEmail" required class="w-full px-3.5 py-2.5 rounded-xl editorial-input text-sm theme-focus" />
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1">Passwort</label>
-          <input type="password" id="loginPassword" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
+          <label class="block text-xs font-semibold mb-1 theme-text-main">Passwort</label>
+          <input type="password" id="loginPassword" required class="w-full px-3.5 py-2.5 rounded-xl editorial-input text-sm theme-focus" />
         </div>
         <p id="loginError" class="text-xs text-red-600 hidden"></p>
-        <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 rounded-full bg-[#C86D51] hover:bg-[#A9553C] text-white text-sm font-semibold transition">
+        <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 rounded-full theme-primary-bg text-sm font-semibold transition">
           Einloggen
         </button>
       </form>
@@ -604,10 +625,10 @@
 
   <!-- MODAL 3: Rezept erstellen / bearbeiten -->
   <div id="recipeFormModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-[#FBF8F3] text-[#2E231D] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-[#E6DCD0]">
+    <div class="theme-page rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border editorial-border">
       <div class="flex justify-between items-center mb-5">
-        <h2 id="recipeFormTitle" class="font-serif-display text-3xl font-bold">Neues Rezept</h2>
-        <button onclick="closeModal('recipeFormModal')" class="text-[#6B574C] hover:text-[#2E231D]">✕</button>
+        <h2 id="recipeFormTitle" class="font-serif-display text-3xl font-bold theme-text-main">Neues Rezept</h2>
+        <button onclick="closeModal('recipeFormModal')" class="theme-text-muted hover:opacity-80">✕</button>
       </div>
 
       <form onsubmit="saveRecipe(event)" class="space-y-4">
@@ -615,170 +636,441 @@
 
         <div>
           <label class="block text-xs font-semibold mb-1">Titel *</label>
-          <input type="text" id="recTitle" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
+          <input type="text" id="recTitle" required class="w-full px-3.5 py-2 rounded-xl editorial-input text-sm theme-focus" />
         </div>
 
         <div>
           <label class="block text-xs font-semibold mb-1">Kurzbeschreibung</label>
-          <input type="text" id="recSubtitle" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
+          <input type="text" id="recSubtitle" class="w-full px-3.5 py-2 rounded-xl editorial-input text-sm theme-focus" />
         </div>
 
         <div>
           <label class="block text-xs font-semibold mb-1.5">Kategorien (Mehrfachauswahl möglich)</label>
-          <div id="recCategoryCheckboxes" class="flex flex-wrap gap-2 bg-white p-3 rounded-xl border border-[#DCCFC0]"></div>
+          <div id="recCategoryCheckboxes" class="flex flex-wrap gap-2 theme-card p-3 rounded-xl border editorial-border"></div>
         </div>
 
         <div>
           <label class="block text-xs font-semibold mb-1">Eigene Fotos hochladen (Mehrfachauswahl möglich)</label>
-          <input type="file" id="recImageFiles" accept="image/*" multiple onchange="previewSelectedImages(event)" class="w-full text-xs text-[#6B574C] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#F4EDE2] file:text-[#2E231D] hover:file:bg-[#E6DCD0]" />
+          <input type="file" id="recImageFiles" accept="image/*" multiple onchange="previewSelectedImages(event)" class="w-full text-xs theme-text-muted file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#F4EDE2] file:text-[#2E231D] hover:file:opacity-90" />
           <div id="recImagesPreviewGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 mt-3"></div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-semibold mb-1">Vorbereitung</label>
-            <input type="text" id="recPrep" placeholder="z. B. 20 Min." class="w-full px-3 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
+            <input type="text" id="recPrep" placeholder="z. B. 20 Min." class="w-full px-3 py-2 rounded-xl editorial-input text-sm theme-focus" />
           </div>
           <div>
             <label class="block text-xs font-semibold mb-1">Backzeit</label>
-            <input type="text" id="recBake" placeholder="z. B. 35 Min." class="w-full px-3 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
+            <input type="text" id="recBake" placeholder="z. B. 35 Min." class="w-full px-3 py-2 rounded-xl editorial-input text-sm theme-focus" />
           </div>
           <div>
             <label class="block text-xs font-semibold mb-1">Temperatur</label>
-            <input type="text" id="recTemp" placeholder="z. B. 180 °C O/U" class="w-full px-3 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
+            <input type="text" id="recTemp" placeholder="z. B. 180 °C O/U" class="w-full px-3 py-2 rounded-xl editorial-input text-sm theme-focus" />
           </div>
           <div>
             <label class="block text-xs font-semibold mb-1">Menge / Einheit</label>
             <div class="flex gap-1">
-              <input type="number" id="recServings" value="12" min="1" class="w-16 px-2 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
-              <input type="text" id="recServingsUnit" value="Stück" class="w-full px-2 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus" />
+              <input type="number" id="recServings" value="12" min="1" class="w-16 px-2 py-2 rounded-xl editorial-input text-sm theme-focus" />
+              <input type="text" id="recServingsUnit" value="Stück" class="w-full px-2 py-2 rounded-xl editorial-input text-sm theme-focus" />
             </div>
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-semibold mb-1">Zutaten (eine pro Zeile, z. B. „250 g Weizenmehl“)</label>
-          <textarea id="recIngredients" rows="5" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus"></textarea>
+          <textarea id="recIngredients" rows="5" required class="w-full px-3.5 py-2 rounded-xl editorial-input text-sm theme-focus"></textarea>
         </div>
 
         <div>
           <label class="block text-xs font-semibold mb-1">Zubereitungsschritte (ein Schritt pro Zeile)</label>
-          <textarea id="recSteps" rows="5" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DCCFC0] text-sm theme-focus"></textarea>
+          <textarea id="recSteps" rows="5" required class="w-full px-3.5 py-2 rounded-xl editorial-input text-sm theme-focus"></textarea>
         </div>
 
-        <button type="submit" id="saveRecipeBtn" class="w-full py-3 rounded-full bg-[#C86D51] hover:bg-[#A9553C] text-white text-sm font-semibold shadow-sm transition">
+        <button type="submit" id="saveRecipeBtn" class="w-full py-3 rounded-full theme-primary-bg text-sm font-semibold shadow-sm transition">
           Rezept speichern
         </button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 4: Admin-Zentrale -->
+  <!-- MODAL 4: Admin-Zentrale (mit übersichtlichen Reitern für alle Texte, Farben, Bilder & Saison) -->
   <div id="adminDashboardModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-[#FBF8F3] text-[#2E231D] rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-[#E6DCD0]">
-      <div class="flex justify-between items-center mb-6">
-        <h2 class="font-serif-display text-3xl font-bold">Admin-Zentrale</h2>
-        <button type="button" onclick="cancelAdminDashboard()" class="text-[#6B574C] hover:text-[#2E231D]">✕</button>
+    <div class="theme-page rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border editorial-border overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 sm:px-8 pt-6 pb-4 border-b editorial-border shrink-0">
+        <div class="flex justify-between items-center mb-4">
+          <div>
+            <h2 class="font-serif-display text-3xl font-bold theme-text-main leading-none">Admin-Zentrale</h2>
+            <p class="text-xs theme-text-muted mt-1">Bearbeite alle Texte, Bilder, Farben, Kategorien und saisonalen Effekte.</p>
+          </div>
+          <button type="button" onclick="cancelAdminDashboard()" class="w-9 h-9 rounded-full theme-featured flex items-center justify-center theme-text-main hover:opacity-80">✕</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex flex-wrap gap-1.5" id="adminTabsBar">
+          <button type="button" onclick="switchAdminTab('brand')" data-admin-tab="brand" class="admin-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Kopf &amp; Bilder</button>
+          <button type="button" onclick="switchAdminTab('colors')" data-admin-tab="colors" class="admin-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Farben &amp; Saison</button>
+          <button type="button" onclick="switchAdminTab('recipes')" data-admin-tab="recipes" class="admin-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Rezepte &amp; Kategorien</button>
+          <button type="button" onclick="switchAdminTab('sections')" data-admin-tab="sections" class="admin-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Tipps &amp; Über mich</button>
+          <button type="button" onclick="switchAdminTab('footer')" data-admin-tab="footer" class="admin-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Navigation &amp; Impressum</button>
+        </div>
       </div>
 
-      <div class="space-y-8">
-        <!-- 1. Kopfbereich & Logo anpassen -->
-        <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0] space-y-3">
-          <h3 class="font-serif-display text-2xl font-bold">Kopfbereich &amp; Logo</h3>
-          <div class="grid sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold mb-1">Blog-Titel</label>
-              <input type="text" id="editSiteTitle" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm" />
+      <!-- Scrollable Tab Body -->
+      <div class="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1">
+
+        <!-- TAB 1: KOPF & BILDER -->
+        <div data-admin-panel="brand" class="admin-tab-panel space-y-6">
+          <div class="theme-card p-5 rounded-2xl border editorial-border space-y-4">
+            <h3 class="font-serif-display text-2xl font-bold">Kopfbereich &amp; Logo</h3>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Blog-Titel</label>
+                <input type="text" id="editSiteTitle" class="w-full px-3.5 py-2 rounded-xl editorial-input text-sm theme-focus" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Untertitel</label>
+                <input type="text" id="editSiteSubtitle" class="w-full px-3.5 py-2 rounded-xl editorial-input text-sm theme-focus" />
+              </div>
             </div>
             <div>
-              <label class="block text-xs font-semibold mb-1">Untertitel</label>
-              <input type="text" id="editSiteSubtitle" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm" />
+              <label class="block text-xs font-semibold mb-1">Logo-Bild (ersetzt das runde „B“ im Header)</label>
+              <div class="flex flex-wrap items-center gap-3">
+                <input type="file" id="logoFileInput" accept="image/*" class="text-xs theme-text-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#F4EDE2] file:text-[#2E231D]" />
+                <button type="button" onclick="clearLogoImage()" class="text-xs text-red-700 underline">Logo entfernen</button>
+              </div>
+              <input type="hidden" id="editLogoUrl" />
             </div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Logo-Bild (ersetzt das runde „B“)</label>
-            <div class="flex items-center gap-3">
-              <input type="file" id="logoFileInput" accept="image/*" class="text-xs text-[#6B574C] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#F4EDE2] file:text-[#2E231D]" />
-              <button type="button" onclick="clearLogoImage()" class="text-xs text-red-700 underline">Logo entfernen</button>
+
+          <div class="theme-card p-5 rounded-2xl border editorial-border space-y-4">
+            <h3 class="font-serif-display text-2xl font-bold">Bild im „Über mich“-Bogen</h3>
+            <p class="text-xs theme-text-muted">Erscheint links im „Über mich“-Bereich. Ohne Foto wird das stilisierte Backstuben-Emblem angezeigt.</p>
+            <div class="flex flex-wrap items-center gap-4">
+              <img id="editAboutImgPreview" src="" alt="Vorschau" class="w-16 h-20 rounded-t-full rounded-b-lg object-cover border editorial-border hidden" />
+              <div class="flex flex-wrap items-center gap-3">
+                <input type="file" id="aboutImageFileInput" accept="image/*" onchange="previewAboutImage(event)" class="text-xs theme-text-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#F4EDE2] file:text-[#2E231D]" />
+                <button type="button" onclick="clearAboutImage()" class="text-xs text-red-700 underline">Bild entfernen</button>
+              </div>
             </div>
-            <input type="hidden" id="editLogoUrl" />
+            <input type="hidden" id="editAboutImageUrl" />
+          </div>
+
+          <div class="theme-card p-5 rounded-2xl border editorial-border space-y-4">
+            <h3 class="font-serif-display text-2xl font-bold">Standardbild für Rezepte ohne Foto</h3>
+            <p class="text-xs theme-text-muted">Optionales Fallback-Foto für Karten und „Rezept des Monats“, wenn ein Rezept noch kein eigenes Bild hat.</p>
+            <div class="flex flex-wrap items-center gap-4">
+              <img id="editFallbackImgPreview" src="" alt="Vorschau" class="w-20 h-16 rounded-xl object-cover border editorial-border hidden" />
+              <div class="flex flex-wrap items-center gap-3">
+                <input type="file" id="fallbackImageFileInput" accept="image/*" onchange="previewFallbackImage(event)" class="text-xs theme-text-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#F4EDE2] file:text-[#2E231D]" />
+                <button type="button" onclick="clearFallbackImage()" class="text-xs text-red-700 underline">Bild entfernen</button>
+              </div>
+            </div>
+            <input type="hidden" id="editRecipeFallbackImageUrl" />
           </div>
         </div>
 
-        <!-- 2. Farbpalette für alle Module -->
-        <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
-          <div class="flex items-center justify-between mb-3">
+        <!-- TAB 2: FARBEN & SAISONALES OVERLAY -->
+        <div data-admin-panel="colors" class="admin-tab-panel hidden space-y-6">
+          <div class="theme-card p-5 rounded-2xl border editorial-border space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-serif-display text-2xl font-bold">Saisonales Overlay</h3>
+                <p class="text-xs theme-text-muted">Sehr dezente Partikel, die automatisch nach der eingestellten Dauer (Standard: 2 Minuten) ausblenden.</p>
+              </div>
+              <button type="button" onclick="previewSeasonalOverlayFromAdmin()" class="px-3.5 py-1.5 rounded-full theme-featured hover:opacity-85 text-xs font-semibold border editorial-border">
+                Vorschau starten
+              </button>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Modus / Saison wählen</label>
+                <select id="editSeasonalMode" onchange="previewSeasonalOverlayFromAdmin()" class="w-full px-3.5 py-2.5 rounded-xl editorial-input text-sm theme-focus">
+                  <option value="auto">Automatisch nach aktuellem Datum</option>
+                  <option value="off">Ausgeschaltet</option>
+                  <option value="winter">Winter – kleine Schneeflocken (Dez–Feb)</option>
+                  <option value="christmas">Advent &amp; Weihnachten – dezente Sterne (21.–26. Dez)</option>
+                  <option value="valentine">Valentinstag – kleine Herzen (12.–15. Feb)</option>
+                  <option value="easter">Ostern – kleine Hasen (Osterwoche)</option>
+                  <option value="spring">Frühling – zarte Kirschblüten (März–Mai)</option>
+                  <option value="halloween">Halloween – Kürbisse &amp; Fledermäuse (26.–31. Okt)</option>
+                  <option value="autumn">Herbst – kleine Herbstblätter (Sep–Nov)</option>
+                </select>
+                <p id="seasonalAutoInfo" class="text-[11px] theme-text-muted mt-1.5"></p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">Anzeigedauer (in Sekunden, Standard: 120)</label>
+                <input type="number" id="editSeasonalDuration" min="10" max="600" value="120" class="w-full px-3.5 py-2 rounded-xl editorial-input text-sm theme-focus" />
+                <label class="inline-flex items-center gap-2 text-xs theme-text-main mt-3 cursor-pointer">
+                  <input type="checkbox" id="editSeasonalUseCustomColor" onchange="previewSeasonalOverlayFromAdmin()" class="accent-[#C86D51]" />
+                  <span>Eigene „Overlay-Farbe“ aus Farbpalette verwenden</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="theme-card p-5 rounded-2xl border editorial-border">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-serif-display text-2xl font-bold">Farbpalette für alle Module &amp; Modals</h3>
+                <p class="text-xs theme-text-muted">Wird erst beim Speichern dauerhaft übernommen. „Letzte“ stellt die zuletzt gespeicherte Farbe her.</p>
+              </div>
+              <button type="button" onclick="resetThemeColors()" class="px-3 py-1.5 rounded-full theme-featured hover:opacity-85 text-xs font-semibold">
+                Standardfarben
+              </button>
+            </div>
+
+            <div id="colorPaletteGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: REZEPTE, KATEGORIEN & DETAIL-TEXTE -->
+        <div data-admin-panel="recipes" class="admin-tab-panel hidden space-y-6">
+          <div class="theme-card p-5 rounded-2xl border editorial-border">
+            <h3 class="font-serif-display text-2xl font-bold mb-3">Kategorien verwalten</h3>
+            <div class="flex gap-2 mb-4">
+              <input type="text" id="newCategoryName" placeholder="Neue Kategorie (z. B. Hefegebäck)" class="flex-1 px-3.5 py-2 rounded-xl editorial-input text-sm theme-focus" />
+              <button type="button" onclick="addCategory()" class="px-4 py-2 rounded-xl theme-primary-bg text-sm font-semibold transition">
+                Hinzufügen
+              </button>
+            </div>
+            <div id="adminCategoriesList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="theme-card p-5 rounded-2xl border editorial-border space-y-3">
+            <h3 class="font-serif-display text-2xl font-bold">Rezept des Monats &amp; Hero-Texte</h3>
+            <select id="featuredRecipeSelect" class="w-full px-3.5 py-2.5 rounded-xl editorial-input text-sm theme-focus"></select>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Hero-Badge</label>
+                <input type="text" id="editFeaturedBadgeText" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Hero-Button</label>
+                <input type="text" id="editFeaturedButtonText" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Text bei fehlendem Foto</label>
+                <input type="text" id="editFeaturedNoImageText" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="theme-card p-5 rounded-2xl border editorial-border space-y-3">
+            <h3 class="font-serif-display text-2xl font-bold">Rezeptbereich, Suche &amp; Detailansicht</h3>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Kleines Label über „Alle Rezepte“</label>
+                <input type="text" id="editRecipesEyebrow" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Überschrift Rezeptbereich</label>
+                <input type="text" id="editRecipesTitle" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold mb-1">Untertitel Rezeptbereich</label>
+                <input type="text" id="editRecipesSubtitle" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Suchfeld-Platzhalter</label>
+                <input type="text" id="editSearchPlaceholder" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Button „Alle“ (Filter)</label>
+                <input type="text" id="editFilterAllLabel" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Leerer Zustand – Überschrift</label>
+                <input type="text" id="editEmptyStateTitle" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Text auf Karten ohne Foto</label>
+                <input type="text" id="editNoPhotoCardText" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold mb-1">Leerer Zustand – Beschreibung</label>
+                <input type="text" id="editEmptyStateText" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
+              </div>
+            </div>
+
+            <div class="pt-3 border-t editorial-border grid sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Label Vorbereitung</label>
+                <input type="text" id="editDetailPrepLabel" class="w-full px-3 py-1.5 rounded-xl editorial-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Label Backzeit</label>
+                <input type="text" id="editDetailBakeLabel" class="w-full px-3 py-1.5 rounded-xl editorial-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Label Temperatur</label>
+                <input type="text" id="editDetailTempLabel" class="w-full px-3 py-1.5 rounded-xl editorial-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Label Menge</label>
+                <input type="text" id="editDetailServingsLabel" class="w-full px-3 py-1.5 rounded-xl editorial-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Überschrift Zutaten</label>
+                <input type="text" id="editDetailIngredientsTitle" class="w-full px-3 py-1.5 rounded-xl editorial-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Überschrift Zubereitung</label>
+                <input type="text" id="editDetailStepsTitle" class="w-full px-3 py-1.5 rounded-xl editorial-input text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold mb-1">Abhak-Hinweis bei Zutaten</label>
+                <input type="text" id="editDetailIngredientsHint" class="w-full px-3 py-1.5 rounded-xl editorial-input text-xs" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-semibold mb-1">Reaktions-Frage unten im Rezept</label>
+                <input type="text" id="editDetailReactionPrompt" class="w-full px-3 py-1.5 rounded-xl editorial-input text-xs" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: BACK-TIPPS & ÜBER MICH -->
+        <div data-admin-panel="sections" class="admin-tab-panel hidden space-y-6">
+          <div class="theme-card p-5 rounded-2xl border editorial-border space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif-display text-2xl font-bold">Back-Tipps bearbeiten</h3>
+              <button type="button" onclick="addTipEditorRow()" class="px-3 py-1.5 rounded-full theme-featured hover:opacity-85 text-xs font-semibold">
+                + Tipp hinzufügen
+              </button>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Kleines Label</label>
+                <input type="text" id="editTipsEyebrow" class="w-full px-3 py-2 rounded-xl editorial-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Bereichs-Überschrift</label>
+                <input type="text" id="editTipsTitle" class="w-full px-3 py-2 rounded-xl editorial-input text-xs font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Rechter Hinweis-Text</label>
+                <input type="text" id="editTipsNote" class="w-full px-3 py-2 rounded-xl editorial-input text-xs" />
+              </div>
+            </div>
+            <div id="adminTipsList" class="space-y-3 pt-2"></div>
+          </div>
+
+          <div class="theme-card p-5 rounded-2xl border editorial-border space-y-3">
+            <h3 class="font-serif-display text-2xl font-bold">„Über mich“ bearbeiten</h3>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Kleines Label oben</label>
+                <input type="text" id="editAboutEyebrow" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Überschrift</label>
+                <input type="text" id="editAboutTitle" class="w-full px-3 py-2 rounded-xl editorial-input text-sm font-semibold" />
+              </div>
+            </div>
             <div>
-              <h3 class="font-serif-display text-2xl font-bold">Farbpalette</h3>
-              <p class="text-xs text-[#6B574C]">Wird erst beim Speichern übernommen. „Letzte“ stellt die zuletzt gespeicherte Farbe her.</p>
+              <label class="block text-xs font-semibold mb-1">Persönlicher Text</label>
+              <textarea id="editAboutText" rows="4" class="w-full px-3.5 py-2 rounded-xl editorial-input text-sm"></textarea>
             </div>
-            <button type="button" onclick="resetThemeColors()" class="px-3 py-1.5 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] text-xs font-semibold">
-              Standardfarben
-            </button>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Spruch im Bogen (ohne Foto)</label>
+                <input type="text" id="editAboutArchQuote" class="w-full px-3 py-2 rounded-xl editorial-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Untertitel im Bogen</label>
+                <input type="text" id="editAboutArchTag" class="w-full px-3 py-2 rounded-xl editorial-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Handschrift-Signatur</label>
+                <input type="text" id="editAboutSignature" class="w-full px-3 py-2 rounded-xl editorial-input text-xs" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: NAVIGATION, FOOTER & IMPRESSUM -->
+        <div data-admin-panel="footer" class="admin-tab-panel hidden space-y-6">
+          <div class="theme-card p-5 rounded-2xl border editorial-border space-y-3">
+            <h3 class="font-serif-display text-2xl font-bold">Navigations-Menüpunkte</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Punkt 1</label>
+                <input type="text" id="editNavRecipes" class="w-full px-3 py-2 rounded-xl editorial-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Punkt 2</label>
+                <input type="text" id="editNavTips" class="w-full px-3 py-2 rounded-xl editorial-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Punkt 3</label>
+                <input type="text" id="editNavAbout" class="w-full px-3 py-2 rounded-xl editorial-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Punkt 4</label>
+                <input type="text" id="editNavImprint" class="w-full px-3 py-2 rounded-xl editorial-input text-xs" />
+              </div>
+            </div>
           </div>
 
-          <div id="colorPaletteGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
-        </div>
-
-        <!-- 3. Kategorien verwalten -->
-        <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
-          <h3 class="font-serif-display text-2xl font-bold mb-3">Kategorien verwalten</h3>
-          <div class="flex gap-2 mb-4">
-            <input type="text" id="newCategoryName" placeholder="Neue Kategorie (z. B. Hefegebäck)" class="flex-1 px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm" />
-            <button onclick="addCategory()" class="px-4 py-2 rounded-xl bg-[#2E231D] hover:bg-[#C86D51] text-white text-sm font-semibold transition">
-              Hinzufügen
-            </button>
+          <div class="theme-card p-5 rounded-2xl border editorial-border space-y-3">
+            <h3 class="font-serif-display text-2xl font-bold">Footer-Texte &amp; Kurzinfo</h3>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Kurzinfo unter dem Blog-Titel</label>
+              <textarea id="editFooterShortInfo" rows="3" class="w-full px-3.5 py-2 rounded-xl editorial-input text-sm"></textarea>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Spalten-Titel („Entdecken“)</label>
+                <input type="text" id="editFooterNavTitle" class="w-full px-3 py-2 rounded-xl editorial-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Link „Nach oben“</label>
+                <input type="text" id="editFooterTopLabel" class="w-full px-3 py-2 rounded-xl editorial-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Unterer Hinweistext (ganz unten links)</label>
+                <input type="text" id="editFooterBottomNote" class="w-full px-3 py-2 rounded-xl editorial-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Admin-Login Text</label>
+                <input type="text" id="editFooterLoginLabel" class="w-full px-3 py-2 rounded-xl editorial-input text-xs" />
+              </div>
+            </div>
           </div>
-          <div id="adminCategoriesList" class="flex flex-wrap gap-2"></div>
-        </div>
 
-        <!-- 4. Rezept des Monats festlegen -->
-        <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
-          <h3 class="font-serif-display text-2xl font-bold mb-2">Rezept des Monats</h3>
-          <p class="text-xs text-[#6B574C] mb-3">Wähle aus, welches Rezept oben auf der Startseite hervorgehoben wird.</p>
-          <select id="featuredRecipeSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCCFC0] text-sm bg-[#FBF8F3]"></select>
-        </div>
-
-        <!-- 5. Back-Tipps bearbeiten -->
-        <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-serif-display text-2xl font-bold">Back-Tipps bearbeiten</h3>
-            <button type="button" onclick="addTipEditorRow()" class="px-3 py-1.5 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] text-xs font-semibold">
-              + Tipp hinzufügen
-            </button>
+          <div class="theme-card p-5 rounded-2xl border editorial-border space-y-3">
+            <h3 class="font-serif-display text-2xl font-bold">Impressum bearbeiten</h3>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Impressum-Überschrift</label>
+                <input type="text" id="editImprintTitle" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Badge rechts (z. B. „Privat“)</label>
+                <input type="text" id="editImprintBadge" class="w-full px-3 py-2 rounded-xl editorial-input text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Impressum &amp; Datenschutzhinweis</label>
+              <textarea id="editImprintText" rows="5" class="w-full px-3.5 py-2 rounded-xl editorial-input text-sm"></textarea>
+            </div>
           </div>
-          <input type="text" id="editTipsTitle" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm font-semibold mb-3" />
-          <div id="adminTipsList" class="space-y-3"></div>
         </div>
 
-        <!-- 6. Über mich bearbeiten -->
-        <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
-          <h3 class="font-serif-display text-2xl font-bold mb-3">„Über mich“ bearbeiten</h3>
-          <input type="text" id="editAboutTitle" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm font-semibold mb-3" />
-          <textarea id="editAboutText" rows="4" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm"></textarea>
-        </div>
+      </div>
 
-        <!-- 7. Kurzinfo (Footer) bearbeiten -->
-        <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
-          <h3 class="font-serif-display text-2xl font-bold mb-2">Kurzinfo</h3>
-          <p class="text-xs text-[#6B574C] mb-3">Erscheint im unteren Bereich unter dem Blog-Titel.</p>
-          <textarea id="editFooterShortInfo" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm"></textarea>
-        </div>
-
-        <!-- 8. Impressum bearbeiten -->
-        <div class="bg-white p-5 rounded-2xl border border-[#E6DCD0]">
-          <h3 class="font-serif-display text-2xl font-bold mb-3">Impressum bearbeiten</h3>
-          <textarea id="editImprintText" rows="5" class="w-full px-3.5 py-2 rounded-xl border border-[#DCCFC0] text-sm"></textarea>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-3">
-          <button type="button" onclick="cancelAdminDashboard()" class="sm:w-1/3 py-3 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] text-[#2E231D] text-sm font-semibold transition">
-            Abbrechen
-          </button>
-          <button type="button" onclick="saveSiteSettings()" id="saveSettingsBtn" class="sm:w-2/3 py-3 rounded-full bg-[#C86D51] hover:bg-[#A9553C] text-white text-sm font-semibold shadow-sm transition">
-            Alle Einstellungen speichern
-          </button>
-        </div>
+      <!-- Sticky Footer in Modal -->
+      <div class="px-6 sm:px-8 py-4 border-t editorial-border theme-page flex flex-col sm:flex-row gap-3 shrink-0">
+        <button type="button" onclick="cancelAdminDashboard()" class="sm:w-1/3 py-3 rounded-full theme-featured hover:opacity-85 theme-text-main text-sm font-semibold transition">
+          Abbrechen
+        </button>
+        <button type="button" onclick="saveSiteSettings()" id="saveSettingsBtn" class="sm:w-2/3 py-3 rounded-full theme-primary-bg text-sm font-semibold shadow-sm transition">
+          Alle Einstellungen speichern
+        </button>
       </div>
     </div>
   </div>
@@ -799,22 +1091,71 @@
       bg_tips: '#F4EDE2',
       bg_footer: '#2E231D',
       primary: '#C86D51',
+      primary_hover: '#A9553C',
+      text_on_primary: '#FFFFFF',
       text_main: '#2E231D',
       text_muted: '#6B574C',
-      text_footer: '#E6DCD0'
+      text_footer: '#E6DCD0',
+      overlay_tint: '#9CB6CC'
     };
 
     const COLOR_LABELS = {
       bg_page: 'Seitenhintergrund',
       bg_header: 'Kopfbereich (Header)',
-      bg_featured: 'Rezept des Monats',
-      bg_card: 'Rezeptkarten',
+      bg_featured: 'Rezept des Monats & Akzentflächen',
+      bg_card: 'Karten & Eingabefelder',
       bg_tips: 'Back-Tipps Bereich',
       bg_footer: 'Fußbereich (Footer)',
       primary: 'Akzent & Buttons',
+      primary_hover: 'Akzent Hover-Farbe',
+      text_on_primary: 'Text auf Akzent-Buttons',
       text_main: 'Haupttextfarbe',
       text_muted: 'Nebentextfarbe',
-      text_footer: 'Footer-Textfarbe'
+      text_footer: 'Footer-Textfarbe',
+      overlay_tint: 'Saisonales Overlay (optional)'
+    };
+
+    const DEFAULT_CUSTOM_CONFIG = {
+      seasonal_mode: 'auto',
+      seasonal_duration_seconds: 120,
+      seasonal_use_custom_color: false,
+      about_image_url: '',
+      recipe_fallback_image_url: '',
+      nav_recipes: 'Rezepte',
+      nav_tips: 'Back-Tipps',
+      nav_about: 'Über mich',
+      nav_imprint: 'Impressum',
+      featured_badge_text: 'Rezept des Monats',
+      featured_button_text: 'Zum Rezept',
+      featured_no_image_text: 'Noch kein Foto hinterlegt',
+      recipes_eyebrow: 'Aus dem Ofen',
+      recipes_title: 'Alle Rezepte',
+      recipes_subtitle: 'Stöbere nach Kategorien oder filtere gezielt nach vorhandenen Zutaten.',
+      search_placeholder: 'Zutat oder Rezept suchen…',
+      filter_all_label: 'Alle',
+      empty_state_title: 'Aktuell passen keine Rezepte zu deiner Auswahl',
+      empty_state_text: 'Sobald neue Rezepte aus dem Ofen kommen – oder du den Filter anpasst –, erscheinen sie genau hier.',
+      no_photo_card_text: 'Kein Foto hochgeladen',
+      detail_prep_label: 'Vorbereitung',
+      detail_bake_label: 'Backzeit',
+      detail_temp_label: 'Temperatur',
+      detail_servings_label: 'Menge anpassen:',
+      detail_ingredients_title: 'Zutaten',
+      detail_ingredients_hint: 'Klicke eine Zutat an, um sie beim Backen abzuhaken.',
+      detail_steps_title: 'Zubereitung',
+      detail_reaction_prompt: 'Hat dir das Rezept gefallen?',
+      tips_eyebrow: 'Wissen & Kniffe',
+      tips_note: 'Für sicheres Gelingen',
+      about_eyebrow: 'Aus meiner Küche',
+      about_arch_quote: 'Mit Mehl, Zeit & Freude',
+      about_arch_tag: 'Hausgemacht',
+      about_signature: 'Alles Liebe aus der Backstube',
+      footer_nav_title: 'Entdecken',
+      footer_top_label: 'Nach oben',
+      imprint_title: 'Impressum & Hinweise',
+      imprint_badge: 'Privat',
+      footer_bottom_note: 'Frisch aus der eigenen Backstube – ohne Werbung, rein privat.',
+      footer_login_label: 'Admin-Login'
     };
 
     // =========================================================================
@@ -829,6 +1170,7 @@
       logo_url: '',
       theme_colors: { ...DEFAULT_COLORS },
       last_saved_colors: {},
+      custom_config: { ...DEFAULT_CUSTOM_CONFIG },
       featured_recipe_id: null,
       about_title: 'Über mich & meine Backstube',
       about_text: '',
@@ -842,14 +1184,9 @@
     let currentDetailImageIndex = 0;
     let currentServings = 1;
 
-    // Enthält ausschließlich die beim letzten Speichervorgang davor gespeicherten Farben
     let persistedLastColors = {};
-
-    // Für Mehrfach-Foto-Upload im Formular
     let existingFormImages = [];
     let newFormImageFiles = [];
-
-    // Tab-Session Reaktionen (ohne Cookies / Storage)
     const sessionReactions = new Set();
 
     // =========================================================================
@@ -868,6 +1205,11 @@
         loadSiteSettings(),
         loadRecipes()
       ]);
+
+      // Startet das saisonale Overlay (falls nicht bereits beim Laden der Settings gestartet)
+      if (!seasonalStartedOnce) {
+        startSeasonalOverlay();
+      }
 
       // Korrigiert den Sprung zu Deep-Links (z. B. #impressum), nachdem dynamische Daten geladen sind
       if (window.location.hash && window.location.hash.length > 1) {
@@ -934,15 +1276,30 @@
     async function loadSiteSettings() {
       const { data, error } = await sb.from('site_settings').select('*').eq('id', 1).single();
       if (!error && data) {
+        const rawColors = { ...(data.theme_colors || {}) };
+        // Fallback: falls custom_config noch nicht als SQL-Spalte existiert, kann es in theme_colors.__custom_config liegen
+        const embeddedCustom = rawColors.__custom_config && typeof rawColors.__custom_config === 'object'
+          ? rawColors.__custom_config
+          : {};
+        delete rawColors.__custom_config;
+        const mergedCustom = {
+          ...DEFAULT_CUSTOM_CONFIG,
+          ...embeddedCustom,
+          ...(data.custom_config || {})
+        };
+
         siteSettings = {
           ...siteSettings,
           ...data,
-          theme_colors: { ...DEFAULT_COLORS, ...(data.theme_colors || {}) },
-          last_saved_colors: { ...(data.last_saved_colors || {}) }
+          theme_colors: { ...DEFAULT_COLORS, ...rawColors },
+          last_saved_colors: { ...(data.last_saved_colors || {}) },
+          custom_config: mergedCustom
         };
         persistedLastColors = { ...siteSettings.last_saved_colors };
         applyThemeColors(siteSettings.theme_colors);
         renderSiteContent();
+        renderCategoryFilterBar();
+        startSeasonalOverlay();
       }
     }
 
@@ -954,6 +1311,11 @@
         renderFeaturedRecipe();
         renderRecipes();
       }
+    }
+
+    function cfg(key) {
+      const val = siteSettings.custom_config?.[key];
+      return (val !== undefined && val !== null) ? val : DEFAULT_CUSTOM_CONFIG[key];
     }
 
     // =========================================================================
@@ -969,9 +1331,12 @@
       root.setProperty('--bg-tips', c.bg_tips);
       root.setProperty('--bg-footer', c.bg_footer);
       root.setProperty('--primary', c.primary);
+      root.setProperty('--primary-hover', c.primary_hover || DEFAULT_COLORS.primary_hover);
+      root.setProperty('--text-on-primary', c.text_on_primary || DEFAULT_COLORS.text_on_primary);
       root.setProperty('--text-main', c.text_main);
       root.setProperty('--text-muted', c.text_muted);
       root.setProperty('--text-footer', c.text_footer);
+      root.setProperty('--overlay-tint', c.overlay_tint || DEFAULT_COLORS.overlay_tint);
     }
 
     function getRecipeImages(rec) {
@@ -980,6 +1345,316 @@
       }
       if (rec.image_url) return [rec.image_url];
       return [];
+    }
+
+    // =========================================================================
+    // SAISONALES OVERLAY (SEHR DEZENT, KLEIN, AUTOMATISCHES ENDE NACH 2 MINUTEN)
+    // =========================================================================
+    const SEASON_LABELS = {
+      winter: 'Winter (kleine Schneeflocken)',
+      christmas: 'Advent & Weihnachten (dezente Sterne)',
+      valentine: 'Valentinstag (kleine Herzen)',
+      easter: 'Ostern (kleine Hasen)',
+      spring: 'Frühling (zarte Kirschblüten)',
+      halloween: 'Halloween (Kürbisse & Fledermäuse)',
+      autumn: 'Herbst (kleine Herbstblätter)',
+      off: 'Deaktiviert'
+    };
+
+    let seasonalAnimFrame = null;
+    let seasonalResizeHandler = null;
+    let seasonalStartedOnce = false;
+
+    // Gaußsche Osterformel für bewegliche Osterzeit
+    function getEasterSunday(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31); // 3=März, 4=April
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(year, month - 1, day);
+    }
+
+    function detectAutoSeason(now = new Date()) {
+      const m = now.getMonth() + 1; // 1-12
+      const d = now.getDate();
+      const y = now.getFullYear();
+
+      // 1. Valentinstag (12.–15. Feb)
+      if (m === 2 && d >= 12 && d <= 15) return 'valentine';
+
+      // 2. Ostern (7 Tage vor Ostersonntag bis Ostermontag + 1 Tag)
+      const easter = getEasterSunday(y);
+      const easterStart = new Date(easter);
+      easterStart.setDate(easter.getDate() - 7);
+      const easterEnd = new Date(easter);
+      easterEnd.setDate(easter.getDate() + 2);
+      const todayMid = new Date(y, now.getMonth(), d);
+      if (todayMid >= easterStart && todayMid <= easterEnd) return 'easter';
+
+      // 3. Halloween (26.–31. Okt)
+      if (m === 10 && d >= 26 && d <= 31) return 'halloween';
+
+      // 4. Weihnachten / Hochadvent (21.–26. Dez; übriger Dez bleibt Winter-Schnee!)
+      if (m === 12 && d >= 21 && d <= 26) return 'christmas';
+
+      // 5. Winter (Dez, Jan, Feb)
+      if (m === 12 || m === 1 || m === 2) return 'winter';
+
+      // 6. Frühling (März, April, Mai)
+      if (m >= 3 && m <= 5) return 'spring';
+
+      // 7. Herbst (Sep, Okt, Nov)
+      if (m >= 9 && m <= 11) return 'autumn';
+
+      return 'off';
+    }
+
+    function getSeasonColors(season, useCustom, customHex) {
+      if (useCustom && customHex) {
+        return [customHex];
+      }
+      switch (season) {
+        case 'winter': return ['#8DA8BE', '#A7BED1', '#C2D3E1'];
+        case 'christmas': return ['#D4A44A', '#C86D51', '#DEC078'];
+        case 'valentine': return ['#D66A73', '#C86D51', '#E3979E'];
+        case 'easter': return ['#B68A67', '#C86D51', '#9E7B64'];
+        case 'spring': return ['#E59EAD', '#F0BFC9', '#D68295'];
+        case 'halloween': return ['#C86D51', '#5B463E', '#D88B48'];
+        case 'autumn': return ['#C86D51', '#D4924A', '#9D533C'];
+        default: return ['#9CB6CC'];
+      }
+    }
+
+    function drawSeasonalParticle(ctx, p, season) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.strokeStyle = p.color;
+      const s = p.size;
+
+      if (season === 'winter') {
+        // Feine 6-armige Schneeflocke
+        ctx.lineWidth = Math.max(0.9, s * 0.13);
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 6; i++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -s);
+          ctx.moveTo(0, -s * 0.55);
+          ctx.lineTo(-s * 0.24, -s * 0.78);
+          ctx.moveTo(0, -s * 0.55);
+          ctx.lineTo(s * 0.24, -s * 0.78);
+          ctx.stroke();
+        }
+      } else if (season === 'valentine') {
+        // Kleines zartes Herz
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.35);
+        ctx.bezierCurveTo(s * 0.9, -s * 0.35, s * 0.6, -s * 0.95, 0, -s * 0.35);
+        ctx.bezierCurveTo(-s * 0.6, -s * 0.95, -s * 0.9, -s * 0.35, 0, s * 0.35);
+        ctx.fill();
+      } else if (season === 'easter') {
+        // Kleiner sitzender Osterhase (Silhouette)
+        ctx.beginPath();
+        // Körper
+        ctx.ellipse(0, s * 0.25, s * 0.42, s * 0.5, 0, 0, Math.PI * 2);
+        // Kopf
+        ctx.ellipse(s * 0.22, -s * 0.3, s * 0.27, s * 0.24, 0, 0, Math.PI * 2);
+        // Stummelschwänzchen
+        ctx.ellipse(-s * 0.42, s * 0.35, s * 0.14, s * 0.14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Zwei Ohren
+        ctx.beginPath();
+        ctx.ellipse(s * 0.14, -s * 0.75, s * 0.1, s * 0.34, -0.18, 0, Math.PI * 2);
+        ctx.ellipse(s * 0.31, -s * 0.73, s * 0.1, s * 0.32, 0.12, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (season === 'spring') {
+        // Zartes Kirschblüten-Blatt / 5-Blatt-Blüte
+        if (p.variant === 0) {
+          for (let i = 0; i < 5; i++) {
+            ctx.rotate((Math.PI * 2) / 5);
+            ctx.beginPath();
+            ctx.ellipse(0, -s * 0.48, s * 0.22, s * 0.38, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, s * 0.34, s * 0.62, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (season === 'autumn') {
+        // Kleines Herbstblatt
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.85);
+        ctx.quadraticCurveTo(s * 0.75, -s * 0.2, s * 0.35, s * 0.5);
+        ctx.lineTo(0, s * 0.8);
+        ctx.lineTo(-s * 0.35, s * 0.5);
+        ctx.quadraticCurveTo(-s * 0.75, -s * 0.2, 0, -s * 0.85);
+        ctx.fill();
+        ctx.lineWidth = Math.max(0.7, s * 0.08);
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.5);
+        ctx.lineTo(0, s * 1.05);
+        ctx.stroke();
+      } else if (season === 'halloween') {
+        if (p.variant === 0) {
+          // Winziger Kürbis
+          ctx.beginPath();
+          ctx.ellipse(0, s * 0.1, s * 0.62, s * 0.48, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = Math.max(1, s * 0.14);
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.35);
+          ctx.quadraticCurveTo(s * 0.1, -s * 0.65, s * 0.25, -s * 0.7);
+          ctx.stroke();
+        } else {
+          // Winzige Fledermaus-Silhouette
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.12);
+          ctx.quadraticCurveTo(s * 0.55, -s * 0.65, s * 0.95, -s * 0.05);
+          ctx.quadraticCurveTo(s * 0.55, s * 0.15, s * 0.25, s * 0.35);
+          ctx.lineTo(0, s * 0.15);
+          ctx.lineTo(-s * 0.25, s * 0.35);
+          ctx.quadraticCurveTo(-s * 0.55, s * 0.15, -s * 0.95, -s * 0.05);
+          ctx.quadraticCurveTo(-s * 0.55, -s * 0.65, 0, -s * 0.12);
+          ctx.fill();
+        }
+      } else if (season === 'christmas') {
+        // Feiner 4-zackiger Adventsstern
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.lineTo(0, -s);
+          ctx.lineTo(s * 0.22, -s * 0.22);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function stopSeasonalOverlay() {
+      if (seasonalAnimFrame) {
+        cancelAnimationFrame(seasonalAnimFrame);
+        seasonalAnimFrame = null;
+      }
+      if (seasonalResizeHandler) {
+        window.removeEventListener('resize', seasonalResizeHandler);
+        seasonalResizeHandler = null;
+      }
+      const canvas = document.getElementById('seasonalOverlayCanvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx && ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function startSeasonalOverlay(overrideOptions = null) {
+      seasonalStartedOnce = true;
+      stopSeasonalOverlay();
+
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      const mode = overrideOptions?.mode ?? cfg('seasonal_mode') ?? 'auto';
+      const season = mode === 'auto' ? detectAutoSeason() : mode;
+      if (!season || season === 'off') return;
+
+      const durationSec = Math.max(10, parseInt(overrideOptions?.duration ?? cfg('seasonal_duration_seconds') ?? 120, 10) || 120);
+      const durationMs = durationSec * 1000;
+      const fadeWindowMs = Math.min(4000, durationMs * 0.25);
+
+      const useCustomColor = overrideOptions?.useCustomColor ?? Boolean(cfg('seasonal_use_custom_color'));
+      const customTint = siteSettings.theme_colors?.overlay_tint || DEFAULT_COLORS.overlay_tint;
+      const palette = getSeasonColors(season, useCustomColor, customTint);
+
+      const canvas = document.getElementById('seasonalOverlayCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let width = 0;
+      let height = 0;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeCanvas();
+      seasonalResizeHandler = resizeCanvas;
+      window.addEventListener('resize', seasonalResizeHandler, { passive: true });
+
+      const count = width < 640 ? 13 : 22;
+      const particles = Array.from({ length: count }, (_, idx) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: 5.5 + Math.random() * 4.5, // klein & dezent (5.5–10 px Radius)
+        speedY: 0.28 + Math.random() * 0.42,
+        speedX: (Math.random() - 0.5) * 0.25,
+        swayAmp: 0.2 + Math.random() * 0.35,
+        swayFreq: 0.0008 + Math.random() * 0.001,
+        phase: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.008,
+        alpha: 0.20 + Math.random() * 0.22,
+        color: palette[idx % palette.length],
+        variant: idx % 2
+      }));
+
+      const startTime = performance.now();
+
+      function tick(now) {
+        const elapsed = now - startTime;
+        if (elapsed >= durationMs) {
+          stopSeasonalOverlay();
+          window.removeEventListener('resize', resizeCanvas);
+          return;
+        }
+
+        const fadeFactor = elapsed > (durationMs - fadeWindowMs)
+          ? Math.max(0, (durationMs - elapsed) / fadeWindowMs)
+          : 1;
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (const p of particles) {
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(now * p.swayFreq + p.phase) * p.swayAmp;
+          p.rot += p.rotSpeed;
+
+          if (p.y > height + 20) {
+            p.y = -20;
+            p.x = Math.random() * width;
+          }
+          if (p.x > width + 20) p.x = -20;
+          if (p.x < -20) p.x = width + 20;
+
+          ctx.globalAlpha = p.alpha * fadeFactor;
+          drawSeasonalParticle(ctx, p, season);
+        }
+
+        seasonalAnimFrame = requestAnimationFrame(tick);
+      }
+
+      seasonalAnimFrame = requestAnimationFrame(tick);
     }
 
     // =========================================================================
@@ -994,35 +1669,69 @@
       document.getElementById('headerSiteSubtitle').textContent = subtitle;
       document.getElementById('footerBrandTitle').textContent = title;
 
+      // Navigationstexte (Desktop, Mobile & Footer)
+      document.getElementById('navRecipesLink').textContent = cfg('nav_recipes');
+      document.getElementById('navTipsLink').textContent = cfg('nav_tips');
+      document.getElementById('navAboutLink').textContent = cfg('nav_about');
+      document.getElementById('navImprintLink').textContent = cfg('nav_imprint');
+      document.getElementById('mobileNavRecipesLink').textContent = cfg('nav_recipes');
+      document.getElementById('mobileNavTipsLink').textContent = cfg('nav_tips');
+      document.getElementById('mobileNavAboutLink').textContent = cfg('nav_about');
+      document.getElementById('mobileNavImprintLink').textContent = cfg('nav_imprint');
+
+      // Header & Footer Logo
       const logoImg = document.getElementById('headerLogoImg');
       const logoFallback = document.getElementById('headerLogoFallback');
+      const footerLogoImg = document.getElementById('footerLogoImg');
+      const footerLogoFallback = document.getElementById('footerLogoFallback');
       if (siteSettings.logo_url) {
         logoImg.src = siteSettings.logo_url;
         logoImg.classList.remove('hidden');
         logoFallback.classList.add('hidden');
+        footerLogoImg.src = siteSettings.logo_url;
+        footerLogoImg.classList.remove('hidden');
+        footerLogoFallback.classList.add('hidden');
       } else {
         logoImg.classList.add('hidden');
         const initial = title.trim().charAt(0).toUpperCase() || 'B';
-        logoFallback.innerHTML = `<span class="absolute inset-1 rounded-full border border-white/35 pointer-events-none"></span><span class="leading-none pt-0.5">${escapeHtml(initial)}</span>`;
+        logoFallback.innerHTML = `<span class="absolute inset-1 rounded-full border border-current opacity-35 pointer-events-none"></span><span class="leading-none pt-0.5">${escapeHtml(initial)}</span>`;
         logoFallback.classList.remove('hidden');
+        footerLogoImg.classList.add('hidden');
+        footerLogoFallback.classList.remove('hidden');
       }
 
-      document.getElementById('aboutSectionTitle').textContent = siteSettings.about_title || 'Über mich & meine Backstube';
-      document.getElementById('aboutSectionText').textContent = siteSettings.about_text || '';
-      document.getElementById('footerShortInfoText').textContent =
-        siteSettings.footer_short_info ?? 'Mit Liebe gebacken, festgehalten und geteilt. Alle Rezepte stammen aus meiner eigenen Küche.';
-      document.getElementById('imprintSectionText').textContent = siteSettings.imprint_text || '';
+      // Hero & Rezepte-Bereich Texte
+      document.getElementById('featuredBadgeText').textContent = cfg('featured_badge_text');
+      document.getElementById('featuredButtonText').textContent = cfg('featured_button_text');
+      document.getElementById('featuredNoImageText').textContent = cfg('featured_no_image_text');
+
+      document.getElementById('recipesEyebrow').textContent = cfg('recipes_eyebrow');
+      document.getElementById('recipesSectionTitle').textContent = cfg('recipes_title');
+      document.getElementById('recipesSectionSubtitle').textContent = cfg('recipes_subtitle');
+      document.getElementById('ingredientSearch').placeholder = cfg('search_placeholder');
+      document.getElementById('emptyStateTitle').textContent = cfg('empty_state_title');
+      document.getElementById('emptyStateText').textContent = cfg('empty_state_text');
+
+      // Detailmodal-Labels
+      document.getElementById('detailPrepLabel').textContent = cfg('detail_prep_label');
+      document.getElementById('detailBakeLabel').textContent = cfg('detail_bake_label');
+      document.getElementById('detailTempLabel').textContent = cfg('detail_temp_label');
+      document.getElementById('detailServingsLabel').textContent = cfg('detail_servings_label');
+      document.getElementById('detailIngredientsTitle').textContent = cfg('detail_ingredients_title');
+      document.getElementById('detailIngredientsHint').textContent = cfg('detail_ingredients_hint');
+      document.getElementById('detailStepsTitle').textContent = cfg('detail_steps_title');
+      document.getElementById('detailReactionPrompt').textContent = cfg('detail_reaction_prompt');
+
+      // Back-Tipps
+      document.getElementById('tipsEyebrow').textContent = cfg('tips_eyebrow');
       document.getElementById('tipsSectionTitle').textContent = siteSettings.tips_title || 'Kleine Helfer & Back-Tipps';
+      document.getElementById('tipsNoteText').textContent = cfg('tips_note');
 
       const tipsContainer = document.getElementById('tipsContainer');
       const tips = Array.isArray(siteSettings.tips) ? siteSettings.tips : [];
-
-      // Grid-Spalten intelligent an Tipp-Anzahl anpassen (vermeidet leere Lücke bei 3 Tipps)
-      if (tips.length > 0 && tips.length % 3 === 0) {
-        tipsContainer.className = 'grid md:grid-cols-3 gap-6';
-      } else {
-        tipsContainer.className = 'grid md:grid-cols-2 gap-6';
-      }
+      tipsContainer.className = (tips.length > 0 && tips.length % 3 === 0)
+        ? 'grid md:grid-cols-3 gap-6'
+        : 'grid md:grid-cols-2 gap-6';
 
       tipsContainer.innerHTML = tips.map((tip, index) => {
         const num = String(index + 1).padStart(2, '0');
@@ -1037,21 +1746,62 @@
           </div>
         `;
       }).join('');
+
+      // Über mich (Texte & optionales eigenes Foto)
+      document.getElementById('aboutEyebrow').textContent = cfg('about_eyebrow');
+      document.getElementById('aboutSectionTitle').textContent = siteSettings.about_title || 'Über mich & meine Backstube';
+      document.getElementById('aboutSectionText').textContent = siteSettings.about_text || '';
+      document.getElementById('aboutArchQuote').textContent = cfg('about_arch_quote');
+      document.getElementById('aboutArchTag').textContent = cfg('about_arch_tag');
+      const sigEl = document.getElementById('aboutSignature');
+      const sigRow = document.getElementById('aboutSignatureRow');
+      const sigText = cfg('about_signature');
+      sigEl.textContent = sigText;
+      sigRow.classList.toggle('hidden', !String(sigText).trim());
+
+      const aboutImg = document.getElementById('aboutSectionImage');
+      const aboutFallback = document.getElementById('aboutImageFallback');
+      const aboutUrl = cfg('about_image_url');
+      if (aboutUrl) {
+        aboutImg.src = aboutUrl;
+        aboutImg.classList.remove('hidden');
+        aboutFallback.classList.add('hidden');
+      } else {
+        aboutImg.classList.add('hidden');
+        aboutFallback.classList.remove('hidden');
+      }
+
+      // Footer & Impressum
+      document.getElementById('footerShortInfoText').textContent =
+        siteSettings.footer_short_info ?? 'Mit Liebe gebacken, festgehalten und geteilt. Alle Rezepte stammen aus meiner eigenen Küche.';
+      document.getElementById('footerNavTitle').textContent = cfg('footer_nav_title');
+      document.getElementById('footerNavRecipes').textContent = cfg('nav_recipes');
+      document.getElementById('footerNavTips').textContent = cfg('nav_tips');
+      document.getElementById('footerNavAbout').textContent = cfg('nav_about');
+      document.getElementById('footerTopLabel').textContent = cfg('footer_top_label');
+      document.getElementById('imprintSectionTitle').textContent = cfg('imprint_title');
+      const imprintBadgeEl = document.getElementById('imprintBadgeText');
+      imprintBadgeEl.textContent = cfg('imprint_badge');
+      imprintBadgeEl.classList.toggle('hidden', !String(cfg('imprint_badge')).trim());
+      document.getElementById('imprintSectionText').textContent = siteSettings.imprint_text || '';
+      document.getElementById('footerBottomNote').textContent = cfg('footer_bottom_note');
+      document.getElementById('footerLoginLabel').textContent = cfg('footer_login_label');
     }
 
     function renderCategoryFilterBar() {
       const bar = document.getElementById('categoryFilterBar');
+      const allLabel = cfg('filter_all_label') || 'Alle';
       const allBtn = `
         <button onclick="selectCategory('all')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${
           activeCategoryId === 'all'
-            ? 'theme-primary-bg text-white shadow-sm'
+            ? 'theme-primary-bg shadow-sm'
             : 'theme-card theme-text-muted border editorial-border hover:opacity-80'
-        }">Alle</button>
+        }">${escapeHtml(allLabel)}</button>
       `;
       const catBtns = categories.map(cat => `
         <button onclick="selectCategory('${cat.id}')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${
           activeCategoryId === cat.id
-            ? 'theme-primary-bg text-white shadow-sm'
+            ? 'theme-primary-bg shadow-sm'
             : 'theme-card theme-text-muted border editorial-border hover:opacity-80'
         }">${escapeHtml(cat.name)}</button>
       `).join('');
@@ -1121,10 +1871,13 @@
       section.classList.remove('hidden');
 
       const imgs = getRecipeImages(featured);
+      const fallbackUrl = cfg('recipe_fallback_image_url');
+      const displayImg = imgs.length > 0 ? imgs[0] : fallbackUrl;
+
       const imgEl = document.getElementById('featuredImage');
       const noImgEl = document.getElementById('featuredNoImage');
-      if (imgs.length > 0) {
-        imgEl.src = imgs[0];
+      if (displayImg) {
+        imgEl.src = displayImg;
         imgEl.alt = featured.title;
         imgEl.classList.remove('hidden');
         noImgEl.classList.add('hidden');
@@ -1135,7 +1888,7 @@
 
       const catNames = getCategoryNames(featured.category_ids);
       document.getElementById('featuredCategories').innerHTML = catNames.map(name =>
-        `<span class="px-3 py-0.5 rounded-full bg-white/85 theme-primary-text text-xs font-semibold border editorial-border">${escapeHtml(name)}</span>`
+        `<span class="px-3 py-0.5 rounded-full theme-card theme-primary-text text-xs font-semibold border editorial-border">${escapeHtml(name)}</span>`
       ).join('');
 
       document.getElementById('featuredTitle').textContent = featured.title;
@@ -1162,6 +1915,8 @@
       const grid = document.getElementById('recipeGrid');
       const emptyState = document.getElementById('emptyState');
       const searchTerm = document.getElementById('ingredientSearch').value.trim().toLowerCase();
+      const fallbackUrl = cfg('recipe_fallback_image_url');
+      const noPhotoText = cfg('no_photo_card_text');
 
       const filtered = recipes.filter(rec => {
         const matchesCat = activeCategoryId === 'all' || (Array.isArray(rec.category_ids) && rec.category_ids.includes(activeCategoryId));
@@ -1184,6 +1939,7 @@
       grid.innerHTML = filtered.map(rec => {
         const catNames = getCategoryNames(rec.category_ids);
         const imgs = getRecipeImages(rec);
+        const cardImg = imgs.length > 0 ? imgs[0] : fallbackUrl;
         const matchingIngredients = searchTerm
           ? (rec.ingredients || []).filter(ing => String(ing).toLowerCase().includes(searchTerm))
           : [];
@@ -1191,18 +1947,18 @@
         return `
           <article class="theme-card rounded-3xl overflow-hidden editorial-card flex flex-col group">
             <div onclick="openRecipeDetail('${rec.id}')" class="cursor-pointer relative h-56 bg-black/5 overflow-hidden">
-              ${imgs.length > 0
-                ? `<img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(rec.title)}" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />`
+              ${cardImg
+                ? `<img src="${escapeHtml(cardImg)}" alt="${escapeHtml(rec.title)}" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />`
                 : `<div class="w-full h-full flex flex-col items-center justify-center theme-featured theme-text-muted text-sm gap-2">
                      <svg class="w-9 h-9 opacity-45 theme-primary-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M12 6.5c-3.5 0-6.5 2-7.5 5 1 1.5 2.5 2.5 4.5 2.5 1.5 0 2.5-.5 3-1 .5.5 1.5 1 3 1 2 0 3.5-1 4.5-2.5-1-3-4-5-7.5-5zM5 14v2.5A2.5 2.5 0 007.5 19h9a2.5 2.5 0 002.5-2.5V14"/>
                      </svg>
-                     <span class="text-xs opacity-75">Kein Foto hochgeladen</span>
+                     <span class="text-xs opacity-75">${escapeHtml(noPhotoText)}</span>
                    </div>`
               }
               <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-60"></div>
               ${imgs.length > 1
-                ? `<span class="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-xs text-white text-[11px] font-medium">+${imgs.length - 1} Fotos</span>`
+                ? `<span class="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-black/65 text-white text-[11px] font-medium">+${imgs.length - 1} Fotos</span>`
                 : ''
               }
             </div>
@@ -1230,7 +1986,7 @@
 
                 ${isAdmin ? `
                   <div class="flex items-center gap-1.5">
-                    <button onclick="openEditRecipeById('${rec.id}')" class="px-2.5 py-1 rounded-full bg-[#F4EDE2] hover:bg-[#E6DCD0] text-[#2E231D] text-[11px] font-semibold transition">
+                    <button onclick="openEditRecipeById('${rec.id}')" class="px-2.5 py-1 rounded-full theme-featured hover:opacity-80 theme-text-main text-[11px] font-semibold transition">
                       Bearbeiten
                     </button>
                     <button onclick="deleteRecipe('${rec.id}')" class="px-2.5 py-1 rounded-full bg-red-100 hover:bg-red-200 text-red-800 text-[11px] font-semibold transition">
@@ -1262,8 +2018,8 @@
       return types.map(t => {
         const isActive = sessionReactions.has(`${rec.id}:${t.col}`);
         const activeClasses = isActive
-          ? 'theme-featured border-[#C86D51]/50 ring-1 ring-[#C86D51]/30'
-          : 'bg-white/85 hover:bg-white editorial-border';
+          ? 'theme-featured border-current ring-1 ring-black/15'
+          : 'theme-card hover:opacity-90 editorial-border';
         const titleHint = isActive
           ? 'Rechtsklick zum Zurückziehen'
           : 'Linksklick zum Bewerten';
@@ -1276,7 +2032,7 @@
             class="px-2.5 py-1 rounded-full border text-xs flex items-center gap-1 transition active:scale-95 ${activeClasses}"
           >
             <span>${t.emoji}</span>
-            <span class="font-semibold text-[#2E231D]">${rec[t.col] || 0}</span>
+            <span class="font-semibold theme-text-main">${rec[t.col] || 0}</span>
           </button>
         `;
       }).join('');
@@ -1336,7 +2092,7 @@
 
       const catNames = getCategoryNames(rec.category_ids);
       document.getElementById('detailCategories').innerHTML = catNames.map(name =>
-        `<span class="px-3 py-0.5 rounded-full bg-[#F4EDE2] text-[#C86D51] text-xs font-semibold">${escapeHtml(name)}</span>`
+        `<span class="px-3 py-0.5 rounded-full theme-featured theme-primary-text text-xs font-semibold">${escapeHtml(name)}</span>`
       ).join('');
 
       document.getElementById('detailTitle').textContent = rec.title;
@@ -1349,8 +2105,8 @@
 
       const steps = Array.isArray(rec.steps) ? rec.steps : [];
       document.getElementById('detailSteps').innerHTML = steps.map((step, i) => `
-        <li class="flex items-start gap-3 leading-relaxed text-[#2E231D]">
-          <span class="w-6 h-6 rounded-full bg-[#F4EDE2] text-[#C86D51] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+        <li class="flex items-start gap-3 leading-relaxed theme-text-main">
+          <span class="w-6 h-6 rounded-full theme-featured theme-primary-text font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
           <span>${escapeHtml(step)}</span>
         </li>
       `).join('');
@@ -1389,7 +2145,7 @@
             src="${escapeHtml(url)}"
             onclick="selectDetailImage(${idx})"
             class="w-16 h-16 rounded-xl object-cover cursor-pointer border-2 transition ${
-              idx === currentDetailImageIndex ? 'border-[#C86D51] scale-105' : 'border-transparent opacity-70 hover:opacity-100'
+              idx === currentDetailImageIndex ? 'border-current theme-primary-text scale-105' : 'border-transparent opacity-70 hover:opacity-100'
             }"
           />
         `).join('');
@@ -1427,8 +2183,8 @@
           return Number.isInteger(num) ? num : num.toFixed(1).replace('.', ',');
         });
         return `
-          <li onclick="this.classList.toggle('checked')" class="ingredient-item cursor-pointer py-2 px-2.5 rounded-xl hover:bg-[#F4EDE2]/60 border-b border-[#F4EDE2] text-[#2E231D] flex items-center gap-2.5 transition">
-            <span class="w-3.5 h-3.5 rounded border border-[#C86D51]/60 shrink-0"></span>
+          <li onclick="this.classList.toggle('checked')" class="ingredient-item cursor-pointer py-2 px-2.5 rounded-xl hover:bg-black/5 border-b editorial-border theme-text-main flex items-center gap-2.5 transition">
+            <span class="w-3.5 h-3.5 rounded border border-current opacity-50 shrink-0"></span>
             <span>${escapeHtml(scaled)}</span>
           </li>
         `;
@@ -1458,7 +2214,7 @@
 
       const selectedIds = recipe && Array.isArray(recipe.category_ids) ? recipe.category_ids : [];
       document.getElementById('recCategoryCheckboxes').innerHTML = categories.map(cat => `
-        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FBF8F3] border border-[#DCCFC0] text-xs cursor-pointer">
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full theme-page border editorial-border text-xs cursor-pointer">
           <input type="checkbox" name="recCategories" value="${cat.id}" ${selectedIds.includes(cat.id) ? 'checked' : ''} class="accent-[#C86D51]" />
           <span>${escapeHtml(cat.name)}</span>
         </label>
@@ -1487,7 +2243,7 @@
     function renderFormImagesPreview() {
       const grid = document.getElementById('recImagesPreviewGrid');
       const existingHtml = existingFormImages.map((url, idx) => `
-        <div class="relative group h-24 rounded-xl overflow-hidden border border-[#DCCFC0]">
+        <div class="relative group h-24 rounded-xl overflow-hidden border editorial-border">
           <img src="${escapeHtml(url)}" class="w-full h-full object-cover" />
           <button type="button" onclick="removeExistingFormImage(${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold shadow">✕</button>
         </div>
@@ -1568,36 +2324,161 @@
     }
 
     // =========================================================================
-    // ADMIN-ZENTRALE & FARBPALETTE (NUR ZULETZT GESPEICHERTE FARBE VIA "LETZTE")
+    // ADMIN-ZENTRALE (TABS, BILDER, FARBEN, SAISONALES OVERLAY & ALLE TEXTE)
     // =========================================================================
+    function switchAdminTab(tabKey) {
+      document.querySelectorAll('.admin-tab-panel').forEach(p => {
+        p.classList.toggle('hidden', p.dataset.adminPanel !== tabKey);
+      });
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        const active = btn.dataset.adminTab === tabKey;
+        btn.className = `admin-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+          active
+            ? 'theme-primary-bg shadow-xs'
+            : 'theme-card theme-text-muted border editorial-border hover:opacity-85'
+        }`;
+      });
+    }
+
     function openAdminDashboard() {
+      switchAdminTab('brand');
+
+      // Tab 1: Kopf & Bilder
       document.getElementById('editSiteTitle').value = siteSettings.site_title || 'Backlust & Ofenglück';
       document.getElementById('editSiteSubtitle').value = siteSettings.site_subtitle ?? '';
       document.getElementById('editLogoUrl').value = siteSettings.logo_url || '';
       document.getElementById('logoFileInput').value = '';
 
+      const aboutImgUrl = cfg('about_image_url') || '';
+      document.getElementById('editAboutImageUrl').value = aboutImgUrl;
+      document.getElementById('aboutImageFileInput').value = '';
+      const aboutPrev = document.getElementById('editAboutImgPreview');
+      if (aboutImgUrl) {
+        aboutPrev.src = aboutImgUrl;
+        aboutPrev.classList.remove('hidden');
+      } else {
+        aboutPrev.classList.add('hidden');
+      }
+
+      const fallbackImgUrl = cfg('recipe_fallback_image_url') || '';
+      document.getElementById('editRecipeFallbackImageUrl').value = fallbackImgUrl;
+      document.getElementById('fallbackImageFileInput').value = '';
+      const fallbackPrev = document.getElementById('editFallbackImgPreview');
+      if (fallbackImgUrl) {
+        fallbackPrev.src = fallbackImgUrl;
+        fallbackPrev.classList.remove('hidden');
+      } else {
+        fallbackPrev.classList.add('hidden');
+      }
+
+      // Tab 2: Saison & Farben
+      document.getElementById('editSeasonalMode').value = cfg('seasonal_mode') || 'auto';
+      document.getElementById('editSeasonalDuration').value = cfg('seasonal_duration_seconds') || 120;
+      document.getElementById('editSeasonalUseCustomColor').checked = Boolean(cfg('seasonal_use_custom_color'));
+      const autoSeason = detectAutoSeason();
+      document.getElementById('seasonalAutoInfo').textContent = `Heute automatisch erkannt: ${SEASON_LABELS[autoSeason] || 'Kein Overlay'}`;
+
       const savedColors = { ...DEFAULT_COLORS, ...(siteSettings.theme_colors || {}) };
       persistedLastColors = { ...(siteSettings.last_saved_colors || {}) };
       renderColorPaletteGrid(savedColors);
 
+      // Tab 3: Kategorien, Rezept des Monats & Rezepttexte
       renderAdminCategories();
-
       const select = document.getElementById('featuredRecipeSelect');
       select.innerHTML = `<option value="">Automatisch (neuestes Rezept)</option>` +
         recipes.map(r => `<option value="${r.id}" ${siteSettings.featured_recipe_id === r.id ? 'selected' : ''}>${escapeHtml(r.title)}</option>`).join('');
 
+      document.getElementById('editFeaturedBadgeText').value = cfg('featured_badge_text');
+      document.getElementById('editFeaturedButtonText').value = cfg('featured_button_text');
+      document.getElementById('editFeaturedNoImageText').value = cfg('featured_no_image_text');
+      document.getElementById('editRecipesEyebrow').value = cfg('recipes_eyebrow');
+      document.getElementById('editRecipesTitle').value = cfg('recipes_title');
+      document.getElementById('editRecipesSubtitle').value = cfg('recipes_subtitle');
+      document.getElementById('editSearchPlaceholder').value = cfg('search_placeholder');
+      document.getElementById('editFilterAllLabel').value = cfg('filter_all_label');
+      document.getElementById('editEmptyStateTitle').value = cfg('empty_state_title');
+      document.getElementById('editEmptyStateText').value = cfg('empty_state_text');
+      document.getElementById('editNoPhotoCardText').value = cfg('no_photo_card_text');
+
+      document.getElementById('editDetailPrepLabel').value = cfg('detail_prep_label');
+      document.getElementById('editDetailBakeLabel').value = cfg('detail_bake_label');
+      document.getElementById('editDetailTempLabel').value = cfg('detail_temp_label');
+      document.getElementById('editDetailServingsLabel').value = cfg('detail_servings_label');
+      document.getElementById('editDetailIngredientsTitle').value = cfg('detail_ingredients_title');
+      document.getElementById('editDetailIngredientsHint').value = cfg('detail_ingredients_hint');
+      document.getElementById('editDetailStepsTitle').value = cfg('detail_steps_title');
+      document.getElementById('editDetailReactionPrompt').value = cfg('detail_reaction_prompt');
+
+      // Tab 4: Tipps & Über mich
+      document.getElementById('editTipsEyebrow').value = cfg('tips_eyebrow');
       document.getElementById('editTipsTitle').value = siteSettings.tips_title || 'Kleine Helfer & Back-Tipps';
+      document.getElementById('editTipsNote').value = cfg('tips_note');
       const tipsList = document.getElementById('adminTipsList');
       tipsList.innerHTML = '';
       (Array.isArray(siteSettings.tips) ? siteSettings.tips : []).forEach(tip => addTipEditorRow(tip.title, tip.text));
 
+      document.getElementById('editAboutEyebrow').value = cfg('about_eyebrow');
       document.getElementById('editAboutTitle').value = siteSettings.about_title || '';
       document.getElementById('editAboutText').value = siteSettings.about_text || '';
+      document.getElementById('editAboutArchQuote').value = cfg('about_arch_quote');
+      document.getElementById('editAboutArchTag').value = cfg('about_arch_tag');
+      document.getElementById('editAboutSignature').value = cfg('about_signature');
+
+      // Tab 5: Navigation, Footer & Impressum
+      document.getElementById('editNavRecipes').value = cfg('nav_recipes');
+      document.getElementById('editNavTips').value = cfg('nav_tips');
+      document.getElementById('editNavAbout').value = cfg('nav_about');
+      document.getElementById('editNavImprint').value = cfg('nav_imprint');
       document.getElementById('editFooterShortInfo').value =
         siteSettings.footer_short_info ?? 'Mit Liebe gebacken, festgehalten und geteilt. Alle Rezepte stammen aus meiner eigenen Küche.';
+      document.getElementById('editFooterNavTitle').value = cfg('footer_nav_title');
+      document.getElementById('editFooterTopLabel').value = cfg('footer_top_label');
+      document.getElementById('editFooterBottomNote').value = cfg('footer_bottom_note');
+      document.getElementById('editFooterLoginLabel').value = cfg('footer_login_label');
+      document.getElementById('editImprintTitle').value = cfg('imprint_title');
+      document.getElementById('editImprintBadge').value = cfg('imprint_badge');
       document.getElementById('editImprintText').value = siteSettings.imprint_text || '';
 
       openModal('adminDashboardModal');
+    }
+
+    function previewSeasonalOverlayFromAdmin() {
+      const mode = document.getElementById('editSeasonalMode').value;
+      const duration = document.getElementById('editSeasonalDuration').value;
+      const useCustomColor = document.getElementById('editSeasonalUseCustomColor').checked;
+      const overlayColorInput = document.getElementById('color_overlay_tint');
+      if (overlayColorInput) {
+        document.documentElement.style.setProperty('--overlay-tint', overlayColorInput.value);
+      }
+      startSeasonalOverlay({ mode, duration, useCustomColor });
+    }
+
+    function previewAboutImage(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const prev = document.getElementById('editAboutImgPreview');
+      prev.src = URL.createObjectURL(file);
+      prev.classList.remove('hidden');
+    }
+
+    function clearAboutImage() {
+      document.getElementById('editAboutImageUrl').value = '';
+      document.getElementById('aboutImageFileInput').value = '';
+      document.getElementById('editAboutImgPreview').classList.add('hidden');
+    }
+
+    function previewFallbackImage(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const prev = document.getElementById('editFallbackImgPreview');
+      prev.src = URL.createObjectURL(file);
+      prev.classList.remove('hidden');
+    }
+
+    function clearFallbackImage() {
+      document.getElementById('editRecipeFallbackImageUrl').value = '';
+      document.getElementById('fallbackImageFileInput').value = '';
+      document.getElementById('editFallbackImgPreview').classList.add('hidden');
     }
 
     function renderColorPaletteGrid(colors) {
@@ -1608,7 +2489,7 @@
         const hasLastSaved = Boolean(lastSavedVal && lastSavedVal.toLowerCase() !== val.toLowerCase());
 
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FBF8F3] border border-[#E6DCD0]">
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl theme-page border editorial-border">
             <span class="font-medium truncate">${escapeHtml(COLOR_LABELS[key] || key)}</span>
             <div class="flex items-center gap-2 shrink-0">
               <button
@@ -1619,7 +2500,7 @@
                 title="${hasLastSaved ? `Zuletzt gespeicherte Farbe laden (${lastSavedVal})` : 'Keine abweichende zuletzt gespeicherte Farbe'}"
                 class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${
                   hasLastSaved
-                    ? 'bg-white hover:bg-[#F4EDE2] text-[#2E231D] border-[#DCCFC0] cursor-pointer'
+                    ? 'theme-card hover:opacity-85 theme-text-main editorial-border cursor-pointer'
                     : 'bg-black/5 text-black/30 border-transparent cursor-not-allowed'
                 }"
               >
@@ -1653,7 +2534,7 @@
         : 'Keine abweichende zuletzt gespeicherte Farbe';
       btn.className = `px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${
         hasLastSaved
-          ? 'bg-white hover:bg-[#F4EDE2] text-[#2E231D] border-[#DCCFC0] cursor-pointer'
+          ? 'theme-card hover:opacity-85 theme-text-main editorial-border cursor-pointer'
           : 'bg-black/5 text-black/30 border-transparent cursor-not-allowed'
       }`;
     }
@@ -1680,6 +2561,7 @@
 
     function cancelAdminDashboard() {
       applyThemeColors(siteSettings.theme_colors);
+      startSeasonalOverlay();
       closeModal('adminDashboardModal');
     }
 
@@ -1692,7 +2574,7 @@
     function renderAdminCategories() {
       const container = document.getElementById('adminCategoriesList');
       container.innerHTML = categories.map(cat => `
-        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F4EDE2] text-xs font-semibold">
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full theme-featured text-xs font-semibold">
           ${escapeHtml(cat.name)}
           <button onclick="deleteCategory('${cat.id}')" class="text-red-700 hover:text-red-900 font-bold" title="Kategorie löschen">✕</button>
         </span>
@@ -1732,15 +2614,29 @@
     function addTipEditorRow(title = '', text = '') {
       const container = document.getElementById('adminTipsList');
       const div = document.createElement('div');
-      div.className = 'p-3 rounded-xl bg-[#FBF8F3] border border-[#DCCFC0] space-y-2 tip-editor-row';
+      div.className = 'p-3 rounded-xl theme-page border editorial-border space-y-2 tip-editor-row';
       div.innerHTML = `
         <div class="flex gap-2">
-          <input type="text" placeholder="Tipp-Überschrift" value="${escapeHtml(title)}" class="tip-title flex-1 px-3 py-1.5 rounded-lg bg-white border border-[#DCCFC0] text-xs font-semibold" />
+          <input type="text" placeholder="Tipp-Überschrift" value="${escapeHtml(title)}" class="tip-title flex-1 px-3 py-1.5 rounded-lg editorial-input text-xs font-semibold" />
           <button type="button" onclick="this.closest('.tip-editor-row').remove()" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-bold">✕</button>
         </div>
-        <textarea rows="2" placeholder="Beschreibung des Back-Tipps" class="tip-text w-full px-3 py-1.5 rounded-lg bg-white border border-[#DCCFC0] text-xs">${escapeHtml(text)}</textarea>
+        <textarea rows="2" placeholder="Beschreibung des Back-Tipps" class="tip-text w-full px-3 py-1.5 rounded-lg editorial-input text-xs">${escapeHtml(text)}</textarea>
       `;
       container.appendChild(div);
+    }
+
+    async function uploadAdminImageIfPresent(inputId, currentUrl, prefix) {
+      const input = document.getElementById(inputId);
+      if (input && input.files && input.files[0]) {
+        const file = input.files[0];
+        const ext = file.name.split('.').pop();
+        const fileName = `${prefix}-${Date.now()}.${ext}`;
+        const { error: uploadError } = await sb.storage.from('rezept-bilder').upload(fileName, file);
+        if (uploadError) throw uploadError;
+        const { data: urlData } = sb.storage.from('rezept-bilder').getPublicUrl(fileName);
+        return urlData.publicUrl;
+      }
+      return currentUrl;
     }
 
     async function saveSiteSettings() {
@@ -1749,18 +2645,9 @@
       btn.textContent = 'Speichere...';
 
       try {
-        let logoUrl = document.getElementById('editLogoUrl').value;
-        const logoInput = document.getElementById('logoFileInput');
-        if (logoInput.files && logoInput.files[0]) {
-          const file = logoInput.files[0];
-          const ext = file.name.split('.').pop();
-          const fileName = `logo-${Date.now()}.${ext}`;
-          const { error: uploadError } = await sb.storage.from('rezept-bilder').upload(fileName, file);
-          if (uploadError) throw uploadError;
-
-          const { data: urlData } = sb.storage.from('rezept-bilder').getPublicUrl(fileName);
-          logoUrl = urlData.publicUrl;
-        }
+        const logoUrl = await uploadAdminImageIfPresent('logoFileInput', document.getElementById('editLogoUrl').value, 'logo');
+        const aboutImageUrl = await uploadAdminImageIfPresent('aboutImageFileInput', document.getElementById('editAboutImageUrl').value, 'about');
+        const fallbackImageUrl = await uploadAdminImageIfPresent('fallbackImageFileInput', document.getElementById('editRecipeFallbackImageUrl').value, 'fallback');
 
         const previousSaved = { ...DEFAULT_COLORS, ...(siteSettings.theme_colors || {}) };
         const chosenColors = {};
@@ -1771,11 +2658,53 @@
           const newVal = el ? el.value : DEFAULT_COLORS[key];
           chosenColors[key] = newVal;
 
-          // Nur wenn sich die Farbe gegenüber dem vorherigen Speicherstand ändert, wird der alte Wert als "letzte gespeicherte Farbe" gemerkt
           if (previousSaved[key] && previousSaved[key].toLowerCase() !== newVal.toLowerCase()) {
             nextLastSaved[key] = previousSaved[key];
           }
         });
+
+        const customConfig = {
+          seasonal_mode: document.getElementById('editSeasonalMode').value || 'auto',
+          seasonal_duration_seconds: Math.max(10, parseInt(document.getElementById('editSeasonalDuration').value, 10) || 120),
+          seasonal_use_custom_color: document.getElementById('editSeasonalUseCustomColor').checked,
+          about_image_url: aboutImageUrl,
+          recipe_fallback_image_url: fallbackImageUrl,
+          nav_recipes: document.getElementById('editNavRecipes').value.trim() || DEFAULT_CUSTOM_CONFIG.nav_recipes,
+          nav_tips: document.getElementById('editNavTips').value.trim() || DEFAULT_CUSTOM_CONFIG.nav_tips,
+          nav_about: document.getElementById('editNavAbout').value.trim() || DEFAULT_CUSTOM_CONFIG.nav_about,
+          nav_imprint: document.getElementById('editNavImprint').value.trim() || DEFAULT_CUSTOM_CONFIG.nav_imprint,
+          featured_badge_text: document.getElementById('editFeaturedBadgeText').value.trim() || DEFAULT_CUSTOM_CONFIG.featured_badge_text,
+          featured_button_text: document.getElementById('editFeaturedButtonText').value.trim() || DEFAULT_CUSTOM_CONFIG.featured_button_text,
+          featured_no_image_text: document.getElementById('editFeaturedNoImageText').value.trim() || DEFAULT_CUSTOM_CONFIG.featured_no_image_text,
+          recipes_eyebrow: document.getElementById('editRecipesEyebrow').value.trim(),
+          recipes_title: document.getElementById('editRecipesTitle').value.trim() || DEFAULT_CUSTOM_CONFIG.recipes_title,
+          recipes_subtitle: document.getElementById('editRecipesSubtitle').value.trim(),
+          search_placeholder: document.getElementById('editSearchPlaceholder').value.trim() || DEFAULT_CUSTOM_CONFIG.search_placeholder,
+          filter_all_label: document.getElementById('editFilterAllLabel').value.trim() || DEFAULT_CUSTOM_CONFIG.filter_all_label,
+          empty_state_title: document.getElementById('editEmptyStateTitle').value.trim() || DEFAULT_CUSTOM_CONFIG.empty_state_title,
+          empty_state_text: document.getElementById('editEmptyStateText').value.trim(),
+          no_photo_card_text: document.getElementById('editNoPhotoCardText').value.trim() || DEFAULT_CUSTOM_CONFIG.no_photo_card_text,
+          detail_prep_label: document.getElementById('editDetailPrepLabel').value.trim() || DEFAULT_CUSTOM_CONFIG.detail_prep_label,
+          detail_bake_label: document.getElementById('editDetailBakeLabel').value.trim() || DEFAULT_CUSTOM_CONFIG.detail_bake_label,
+          detail_temp_label: document.getElementById('editDetailTempLabel').value.trim() || DEFAULT_CUSTOM_CONFIG.detail_temp_label,
+          detail_servings_label: document.getElementById('editDetailServingsLabel').value.trim() || DEFAULT_CUSTOM_CONFIG.detail_servings_label,
+          detail_ingredients_title: document.getElementById('editDetailIngredientsTitle').value.trim() || DEFAULT_CUSTOM_CONFIG.detail_ingredients_title,
+          detail_ingredients_hint: document.getElementById('editDetailIngredientsHint').value.trim(),
+          detail_steps_title: document.getElementById('editDetailStepsTitle').value.trim() || DEFAULT_CUSTOM_CONFIG.detail_steps_title,
+          detail_reaction_prompt: document.getElementById('editDetailReactionPrompt').value.trim(),
+          tips_eyebrow: document.getElementById('editTipsEyebrow').value.trim(),
+          tips_note: document.getElementById('editTipsNote').value.trim(),
+          about_eyebrow: document.getElementById('editAboutEyebrow').value.trim(),
+          about_arch_quote: document.getElementById('editAboutArchQuote').value.trim(),
+          about_arch_tag: document.getElementById('editAboutArchTag').value.trim(),
+          about_signature: document.getElementById('editAboutSignature').value.trim(),
+          footer_nav_title: document.getElementById('editFooterNavTitle').value.trim() || DEFAULT_CUSTOM_CONFIG.footer_nav_title,
+          footer_top_label: document.getElementById('editFooterTopLabel').value.trim() || DEFAULT_CUSTOM_CONFIG.footer_top_label,
+          imprint_title: document.getElementById('editImprintTitle').value.trim() || DEFAULT_CUSTOM_CONFIG.imprint_title,
+          imprint_badge: document.getElementById('editImprintBadge').value.trim(),
+          footer_bottom_note: document.getElementById('editFooterBottomNote').value.trim(),
+          footer_login_label: document.getElementById('editFooterLoginLabel').value.trim() || DEFAULT_CUSTOM_CONFIG.footer_login_label
+        };
 
         const tipRows = Array.from(document.querySelectorAll('.tip-editor-row')).map(row => ({
           title: row.querySelector('.tip-title').value.trim(),
@@ -1790,6 +2719,7 @@
           logo_url: logoUrl,
           theme_colors: chosenColors,
           last_saved_colors: nextLastSaved,
+          custom_config: customConfig,
           featured_recipe_id: featuredVal || null,
           tips_title: document.getElementById('editTipsTitle').value.trim(),
           tips: tipRows,
@@ -1801,11 +2731,25 @@
         };
 
         let { error } = await sb.from('site_settings').update(updated).eq('id', 1);
-        if (error && String(error.message || '').includes('last_saved_colors')) {
+
+        // Fallback falls optionale Spalten (custom_config / last_saved_colors) in Supabase noch nicht existieren
+        if (error && (String(error.message || '').includes('last_saved_colors') || String(error.message || '').includes('custom_config'))) {
           const fallbackUpdated = { ...updated };
-          delete fallbackUpdated.last_saved_colors;
+          if (String(error.message || '').includes('last_saved_colors')) {
+            delete fallbackUpdated.last_saved_colors;
+          }
+          if (String(error.message || '').includes('custom_config')) {
+            fallbackUpdated.theme_colors = { ...chosenColors, __custom_config: customConfig };
+            delete fallbackUpdated.custom_config;
+          }
           const retry = await sb.from('site_settings').update(fallbackUpdated).eq('id', 1);
-          error = retry.error;
+          if (retry.error && String(retry.error.message || '').includes('last_saved_colors')) {
+            delete fallbackUpdated.last_saved_colors;
+            const retry2 = await sb.from('site_settings').update(fallbackUpdated).eq('id', 1);
+            error = retry2.error;
+          } else {
+            error = retry.error;
+          }
         }
         if (error) throw error;
 
@@ -1813,7 +2757,10 @@
         persistedLastColors = { ...nextLastSaved };
         applyThemeColors(siteSettings.theme_colors);
         renderSiteContent();
+        renderCategoryFilterBar();
         renderFeaturedRecipe();
+        renderRecipes();
+        startSeasonalOverlay();
         closeModal('adminDashboardModal');
       } catch (err) {
         alert('Fehler beim Speichern: ' + err.message);
